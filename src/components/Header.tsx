@@ -18,6 +18,7 @@ export interface HeaderProps {
   onSelectCategory?: (category: string) => void;
   currentCategory?: string;
   onNavigate: (view: string, param?: string) => void;
+  isHomePage?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -26,8 +27,12 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchSubmit,
   onSelectCategory,
   currentCategory,
-  onNavigate
+  onNavigate,
+  isHomePage = true
 }) => {
+  const headerLogoSrc = isHomePage
+    ? "https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
+    : "https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png";
   const { currency, setCurrency } = useCurrency();
   const { totalItemsCount } = useCart();
   const { user, customerLogout } = useAuth();
@@ -461,7 +466,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="SPINEL DISTRIBUTION - Return to Homepage"
           >
             <img 
-              src="https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
+              src={headerLogoSrc}
               alt="SPINEL DISTRIBUTION"
               width={200}
               height={44}
@@ -492,7 +497,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="SPINEL DISTRIBUTION - Return to Homepage"
             >
               <img 
-                src="https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
+                src={headerLogoSrc}
                 alt="SPINEL DISTRIBUTION"
                 width={170}
                 height={36}

@@ -704,9 +704,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* 1. MOBILE TOP HEADER BAR WITH DRAWER TOGGLE */}
       <header className="lg:hidden bg-[#1e293b] border-b border-slate-700/80 px-4 py-3 sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center font-black text-slate-950 text-sm shadow-sm">
-            S
-          </div>
+          <img
+            src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
+            alt="SPINEL DISTRIBUTION"
+            width={32}
+            height={32}
+            className="w-8 h-8 rounded-lg object-contain shrink-0"
+            referrerPolicy="no-referrer"
+          />
           <div>
             <span className="font-extrabold text-white text-sm tracking-tight block">
               SPINEL DISTRIBUTION
@@ -755,9 +760,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* Sidebar Header: Brand & Console Title */}
         <div className="p-5 border-b border-slate-700/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center font-black text-slate-950 text-lg shadow-sm">
-              S
-            </div>
+            <img
+              src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
+              alt="SPINEL DISTRIBUTION"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-xl object-contain shrink-0"
+              referrerPolicy="no-referrer"
+            />
             <div>
               <span className="font-extrabold text-white text-sm tracking-tight block">
                 SPINEL DISTRIBUTION

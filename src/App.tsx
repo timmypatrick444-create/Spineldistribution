@@ -468,6 +468,7 @@ function MainApp() {
           onSelectCategory={handleSelectCategory}
           onNavigate={navigateTo}
           currentCategory={selectedCategory}
+          isHomePage={currentView === 'home'}
         />
       )}
 

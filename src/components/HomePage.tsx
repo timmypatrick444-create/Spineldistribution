@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   ChevronLeft, 
-  ChevronRight,
-  Pause,
-  Play
+  ChevronRight
 } from 'lucide-react';
 import { Product } from '../types';
 import { useCart } from '../context/CartContext';
@@ -426,34 +424,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         >
           <ChevronRight size={28} aria-hidden="true" />
         </button>
-
-        {/* Accessible Carousel Controls: Pause/Play & Slide Indicators */}
-        <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-2.5 py-1.5 rounded-full">
-          <button
-            type="button"
-            onClick={() => setIsHeroPaused(prev => !prev)}
-            className="text-white hover:text-[#febd69] p-1 rounded-full cursor-pointer flex items-center justify-center"
-            aria-label={isHeroPaused ? 'Play featured slide rotation' : 'Pause featured slide rotation'}
-            aria-pressed={isHeroPaused}
-          >
-            {isHeroPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-          </button>
-          <div className="flex items-center gap-1" role="tablist" aria-label="Choose featured slide">
-            {HERO_SLIDES.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={currentSlide === idx}
-                aria-label={`Slide ${idx + 1}: ${s.title}`}
-                onClick={() => setCurrentSlide(idx)}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  currentSlide === idx ? 'w-5 bg-[#febd69]' : 'w-2 bg-white/60 hover:bg-white'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
 
         {/* Bottom Gradient Fade into Gray Background */}
         <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#eaeded] via-[#eaeded]/70 to-transparent pointer-events-none z-20" />
