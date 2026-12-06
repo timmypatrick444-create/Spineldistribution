@@ -98,12 +98,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-12 sm:py-16">
+      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-10 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-400 text-xs sm:text-sm font-semibold mb-3 border border-white/10">
-            <Headphones className="w-4 h-4" /> Dedicated Commercial &amp; Engineering Support
+            <Headphones className="w-4 h-4 shrink-0" /> Dedicated Commercial &amp; Engineering Support
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
             Connect With Our Engineering &amp; Sales Specialists
           </h1>
           <p className="mt-4 text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
@@ -113,12 +113,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Main Content Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           
           {/* Left Column: Direct Channels & Corporate Details */}
-          <div className="lg:col-span-1 space-y-6">
-            <div className="bg-white p-6 sm:p-7 rounded-xl border border-gray-200 shadow-sm">
+          <div className="lg:col-span-1 space-y-5 sm:space-y-6 min-w-0">
+            <div className="bg-white p-5 sm:p-7 rounded-xl border border-gray-200 shadow-sm min-w-0">
               <h3 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-blue-600" /> Headquarters &amp; Operations
               </h3>
@@ -210,9 +210,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Right Column: Interactive Contact Form */}
-          <div className="lg:col-span-2">
-            <div className="bg-white p-6 sm:p-10 rounded-xl border border-gray-200 shadow-sm">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Send Us an Inquiry</h2>
+          <div className="lg:col-span-2 min-w-0">
+            <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-xl border border-gray-200 shadow-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Send Us an Inquiry</h2>
               <p className="text-sm text-gray-600 mb-6">
                 Fill in the details below and an authorized technical representative will respond within 2 to 4 business hours.
               </p>

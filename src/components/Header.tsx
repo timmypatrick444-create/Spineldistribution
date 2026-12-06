@@ -30,9 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   isHomePage = true
 }) => {
-  const headerLogoSrc = isHomePage
-    ? "https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
-    : "https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png";
+  const headerLogoSrc = "https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png";
   const { currency, setCurrency } = useCurrency();
   const { totalItemsCount } = useCart();
   const { user, customerLogout } = useAuth();
@@ -102,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Reusable action cluster
   const renderActionItems = (isMobile = false) => (
-    <div className={`flex items-center ${isMobile ? 'gap-2 sm:gap-3' : 'gap-3 sm:gap-4'} shrink-0`}>
+    <div className={`flex items-center ${isMobile ? 'gap-1.5 sm:gap-3' : 'gap-3 sm:gap-4'} shrink-0`}>
       
       {/* 1-CURRENCY CONVERTER: BACKGROUND #232F3E */}
       <div className="relative shrink-0">
@@ -116,7 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-expanded={currencyMenuOpen}
           aria-haspopup="listbox"
           aria-label={`Currency: ${currency}. Change currency`}
-          className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 min-h-[38px] py-1.5 sm:py-2 bg-[#232F3E] hover:bg-[#2c3b4e] border border-[#3a4756] rounded-md cursor-pointer transition-colors shadow-xs"
+          className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 min-h-[38px] py-1.5 sm:py-2 bg-[#232F3E] hover:bg-[#2c3b4e] border border-[#3a4756] rounded-md cursor-pointer transition-colors shadow-xs"
           title="Select Currency"
         >
           <img
@@ -141,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div 
             role="listbox"
             aria-label="Currency Options"
-            className="absolute right-0 mt-1 w-56 bg-white text-gray-800 rounded-md shadow-2xl border border-gray-200 py-2 z-50 text-xs sm:text-sm"
+            className="absolute right-0 mt-1 w-52 sm:w-56 max-w-[calc(100vw-1.5rem)] bg-white text-gray-800 rounded-md shadow-2xl border border-gray-200 py-2 z-50 text-xs sm:text-sm"
             onMouseLeave={() => setCurrencyMenuOpen(false)}
           >
             <div className="px-4 py-2 font-bold text-gray-600 border-b border-gray-100 uppercase tracking-wider text-[11px]">
@@ -275,7 +273,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div 
             role="menu"
             aria-label="User Account Menu"
-            className="absolute right-0 mt-1 w-64 bg-white text-gray-800 rounded-md shadow-2xl border border-gray-200 py-3 z-50 text-xs sm:text-sm"
+            className="absolute right-0 mt-1 w-60 sm:w-64 max-w-[calc(100vw-1.5rem)] bg-white text-gray-800 rounded-md shadow-2xl border border-gray-200 py-3 z-50 text-xs sm:text-sm"
             onMouseLeave={() => setAccountMenuOpen(false)}
           >
             <div className="px-4 pb-2 border-b border-gray-100">
@@ -389,7 +387,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div 
             role="listbox"
             aria-label="Search Categories"
-            className="absolute left-0 top-full mt-1.5 w-64 sm:w-80 bg-white text-gray-900 rounded-lg shadow-2xl border border-gray-300 z-50 max-h-96 overflow-y-auto py-1.5 text-xs sm:text-sm"
+            className="absolute left-0 top-full mt-1.5 w-64 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white text-gray-900 rounded-lg shadow-2xl border border-gray-300 z-50 max-h-96 overflow-y-auto py-1.5 text-xs sm:text-sm"
             onMouseLeave={() => setCategoryDropdownOpen(false)}
           >
             <div className="px-3.5 py-1.5 font-bold text-gray-600 border-b border-gray-100 uppercase tracking-wider text-[11px]">
@@ -453,7 +451,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header ref={headerRef} className="sticky top-0 z-40 w-full max-w-full flex flex-col font-sans select-none shadow-md">
       
       {/* Top Primary Navbar */}
-      <div className="bg-[#131921] text-white w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-3 sm:py-4">
+      <div className="bg-[#131921] text-white w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-2.5 sm:py-3.5">
         
         {/* DESKTOP LAYOUT (lg and up) */}
         <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-8 w-full">
@@ -487,12 +485,12 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* MOBILE & TABLET LAYOUT (< lg) */}
-        <div className="flex lg:hidden flex-col gap-2.5 w-full">
-          <div className="flex items-center justify-between gap-2.5 sm:gap-4 w-full min-w-0">
+        <div className="flex lg:hidden flex-col gap-2 w-full">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 w-full min-w-0">
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-2 sm:gap-2.5 p-0.5 rounded cursor-pointer shrink-0"
+              className="flex items-center gap-2 p-0.5 rounded cursor-pointer shrink-0 min-w-0"
               title="SPINEL DISTRIBUTION - Homepage"
               aria-label="SPINEL DISTRIBUTION - Return to Homepage"
             >
@@ -503,7 +501,7 @@ export const Header: React.FC<HeaderProps> = ({
                 height={36}
                 fetchPriority="high"
                 decoding="async"
-                className="h-6.5 sm:h-8 md:h-9 w-auto max-w-[155px] sm:max-w-[210px] md:max-w-[250px] object-contain shrink-0"
+                className="h-6 sm:h-8 md:h-9 w-auto max-w-[138px] sm:max-w-[205px] md:max-w-[245px] object-contain shrink-0"
                 referrerPolicy="no-referrer"
               />
             </button>
@@ -513,8 +511,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Row 2: Full-width responsive search bar */}
-          <div className="w-full mt-0.5">
-            {renderSearchForm("w-full shadow-sm", "mobile-search-input")}
+          <div className="w-full">
+            {renderSearchForm("w-full h-10 sm:h-11 shadow-sm", "mobile-search-input")}
           </div>
         </div>
 
@@ -523,7 +521,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Sub Navbar: Category Navigation Landmark */}
       <nav
         aria-label="Category shortcuts"
-        className="bg-[#232f3e] text-white w-full px-4 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5 flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium overflow-x-auto whitespace-nowrap scrollbar-none shadow-sm"
+        className="bg-[#232f3e] text-white w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-1.5 sm:py-2 flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium overflow-x-auto whitespace-nowrap scrollbar-none shadow-sm"
       >
         {/* All Products Drawer Toggle */}
         <button

@@ -152,8 +152,8 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
   return (
     <div className="min-h-screen bg-[#f3f4f6] flex flex-col justify-between font-sans antialiased text-[#0F1111] selection:bg-[#ffd814] selection:text-black">
       
-      {/* Top Simple Brand Bar */}
-      <header className="w-full pt-8 pb-4 px-4 flex flex-col items-center justify-center">
+      {/* Top Simple Brand Bar matching Homepage Header */}
+      <header className="w-full bg-[#131921] py-3.5 sm:py-4 px-4 flex flex-col items-center justify-center shadow-sm mb-4 sm:mb-6">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -161,20 +161,17 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
           title="Return to Spinel Distribution Home"
         >
           <img 
-            src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
+            src="https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
             alt="SPINEL DISTRIBUTION"
-            className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-8 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105"
             referrerPolicy="no-referrer"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = 'https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png';
-            }}
           />
         </button>
       </header>
 
       {/* Main OTP Card Container */}
-      <main className="w-full max-w-[480px] mx-auto px-4 py-2 flex-1 flex flex-col justify-center">
-        <div className="bg-white border border-gray-300 rounded-xl p-6 sm:p-8 shadow-sm">
+      <main className="w-full max-w-[480px] mx-auto px-3 sm:px-4 py-2 flex-1 flex flex-col justify-center">
+        <div className="bg-white border border-gray-300 rounded-xl p-5 sm:p-8 shadow-sm">
           
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -222,7 +219,7 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
               </label>
 
               {/* 6 Individual Digit Inputs */}
-              <div className="flex justify-between gap-2 sm:gap-2.5 max-w-[340px] mx-auto">
+              <div className="flex justify-center gap-1.5 sm:gap-2.5 max-w-[340px] w-full mx-auto">
                 {digits.map((digit, idx) => (
                   <input
                     key={idx}
@@ -235,7 +232,7 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
                     onChange={(e) => handleChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     onPaste={handlePaste}
-                    className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-bold rounded-lg border outline-none transition-all ${
+                    className={`flex-1 min-w-0 max-w-[48px] h-12 sm:h-14 text-center text-lg sm:text-2xl font-bold rounded-lg border outline-none transition-all ${
                       digit 
                         ? 'border-[#e77600] bg-amber-50/40 text-gray-900 ring-2 ring-[#e77600]/20' 
                         : 'border-gray-300 bg-white text-gray-900 focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30'
@@ -294,7 +291,7 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
         </div>
 
         {/* Back to Signup / Home Link */}
-        <div className="mt-5 text-center flex items-center justify-center gap-4 text-xs">
+        <div className="mt-5 text-center flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs">
           <button
             type="button"
             onClick={onBackToSignup}
@@ -303,7 +300,7 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
             <ArrowLeft size={13} />
             <span>Back to Signup Form</span>
           </button>
-          <span className="text-gray-300">•</span>
+          <span className="text-gray-300 hidden sm:inline">•</span>
           <button
             type="button"
             onClick={() => onNavigate('login')}
@@ -316,7 +313,7 @@ export const OtpVerificationPage: React.FC<OtpVerificationPageProps> = ({
 
       {/* Standalone Minimal Footer */}
       <footer className="w-full py-6 px-4 text-center border-t border-gray-200 bg-white/70 mt-8">
-        <div className="flex flex-wrap justify-center gap-6 text-xs text-gray-600 mb-2">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:gap-6 text-xs text-gray-600 mb-2">
           <button type="button" onClick={() => onNavigate('home')} className="hover:text-blue-700 hover:underline cursor-pointer">
             Storefront
           </button>

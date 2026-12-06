@@ -30,7 +30,7 @@ const MAX_SLIDE_ITEMS = 60;
 
 export const ProductSliderSection: React.FC<ProductSliderSectionProps> = ({
   id,
-  className = 'w-full px-[20px] mb-8',
+  className = 'w-full px-3 sm:px-[20px] mb-6 sm:mb-8',
   title,
   subtitle,
   products,
@@ -90,9 +90,9 @@ export const ProductSliderSection: React.FC<ProductSliderSectionProps> = ({
       <div className="bg-white p-4 sm:p-6 rounded-[20px] shadow-sm border border-gray-200">
         
         {/* Header with Title and Category Navigation Arrow */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-gray-100">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg sm:text-2xl font-bold text-gray-900 tracking-tight">
               {title}
             </h2>
             {subtitle && (
@@ -123,7 +123,7 @@ export const ProductSliderSection: React.FC<ProductSliderSectionProps> = ({
               type="button"
               onClick={() => handleScroll('left')}
               disabled={!canScrollLeft}
-              className={`absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-black flex items-center justify-center transition-all cursor-pointer ${
+              className={`absolute left-0.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-lg border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-black flex items-center justify-center transition-all cursor-pointer ${
                 !canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100 hover:scale-105 active:scale-95'
               }`}
               aria-label={`Previous ${title} Products`}
@@ -136,7 +136,7 @@ export const ProductSliderSection: React.FC<ProductSliderSectionProps> = ({
               type="button"
               onClick={() => handleScroll('right')}
               disabled={!canScrollRight}
-              className={`absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-black flex items-center justify-center transition-all cursor-pointer ${
+              className={`absolute right-0.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-lg border border-gray-200 text-gray-800 hover:bg-gray-50 hover:text-black flex items-center justify-center transition-all cursor-pointer ${
                 !canScrollRight ? 'opacity-0 pointer-events-none' : 'opacity-100 hover:scale-105 active:scale-95'
               }`}
               aria-label={`Next ${title} Products`}
@@ -157,7 +157,7 @@ export const ProductSliderSection: React.FC<ProductSliderSectionProps> = ({
                 return (
                   <article
                     key={`${prod.id}-${idx}`}
-                    className="w-[185px] sm:w-[210px] md:w-[220px] flex-shrink-0 flex flex-col justify-between bg-white border border-gray-200 rounded-[16px] shadow-2xs hover:shadow-md transition-shadow duration-200 group/card overflow-hidden"
+                    className="w-[172px] sm:w-[210px] md:w-[220px] flex-shrink-0 flex flex-col justify-between bg-white border border-gray-200 rounded-[16px] shadow-2xs hover:shadow-md transition-shadow duration-200 group/card overflow-hidden"
                   >
                     {/* 1. Product Image Area */}
                     <button

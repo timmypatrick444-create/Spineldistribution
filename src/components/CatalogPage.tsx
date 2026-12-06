@@ -189,8 +189,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       : selectedCategory || 'All Hardware & Security Products';
 
   return (
-    // Standardized 20px gutter matching all pages: w-full px-[20px]
-    <div className="w-full px-[20px] py-6 font-sans">
+    // Responsive mobile-to-desktop gutter
+    <div className="w-full px-3 sm:px-[20px] py-4 sm:py-6 font-sans">
       <h1 className="sr-only">{catalogHeading}</h1>
 
       {/* Breadcrumbs & Results Top Bar */}
@@ -255,13 +255,13 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             <option value="newest">Newest Arrivals</option>
           </select>
 
-          {/* Mobile Filter Toggle */}
+          {/* Mobile & Tablet Filter Toggle (< lg) */}
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
             aria-expanded={mobileFilterOpen}
             aria-controls="mobile-catalog-filters"
-            className="md:hidden flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 min-h-[38px] rounded border border-gray-300 cursor-pointer font-medium"
+            className="lg:hidden flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 min-h-[38px] rounded border border-gray-300 cursor-pointer font-medium"
           >
             <Filter size={14} aria-hidden="true" />
             <span>Filters</span>
@@ -271,8 +271,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
 
       <div className="flex gap-6 items-start">
         
-        {/* LEFT SIDEBAR FILTERS (Desktop & Landscape Tablet) */}
-        <aside aria-label="Product Filters" className="hidden md:block w-60 xl:w-64 shrink-0 space-y-5 text-sm">
+        {/* LEFT SIDEBAR FILTERS (Desktop lg+) */}
+        <aside aria-label="Product Filters" className="hidden lg:block w-60 xl:w-64 shrink-0 space-y-5 text-sm">
           
           {/* Active Filter Clear */}
           {(selectedCategory || selectedSubcategory || selectedBrand !== 'All' || minRating > 0 || inStockOnly || minPrice || maxPrice) && (
@@ -399,9 +399,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 placeholder="$ Min"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-20 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
+                className="w-full flex-1 min-w-0 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
               />
-              <span className="text-gray-600">to</span>
+              <span className="text-gray-600 shrink-0">to</span>
               <input
                 type="number"
                 min="0"
@@ -410,7 +410,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 placeholder="$ Max"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-20 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
+                className="w-full flex-1 min-w-0 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
               />
             </div>
           </div>
@@ -450,12 +450,12 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             </div>
           ) : (
             <>
-              {/* Product Grid: 5 columns per row on large desktop (2xl:grid-cols-5) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+              {/* Product Grid: 2 cols mobile, 3 cols tablet/desktop, 4/5 cols wide */}
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 sm:gap-4">
                 {paginatedProducts.map((prod, idx) => (
                   <article
                     key={`${prod.id || 'prod'}-${prod.sku || idx}-${idx}`}
-                    className="bg-white border border-gray-200 rounded-lg p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow min-w-0"
+                    className="bg-white border border-gray-200 rounded-lg p-2.5 sm:p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow min-w-0"
                   >
                     <button
                       type="button"
@@ -463,7 +463,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                       className="cursor-pointer text-left w-full group block"
                     >
                       {/* Image */}
-                      <div className="w-full h-44 sm:h-48 bg-gray-50 rounded flex items-center justify-center p-2.5 mb-2.5">
+                      <div className="w-full h-36 sm:h-48 bg-gray-50 rounded flex items-center justify-center p-2 sm:p-2.5 mb-2 sm:mb-2.5">
                         <img
                           src={optimizeImageUrl(prod.images[0], 380)}
                           alt={prod.name}
@@ -731,9 +731,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   placeholder="$ Min"
                   value={minPrice}
                   onChange={(e) => setMinPrice(e.target.value)}
-                  className="w-full border border-gray-300 rounded px-2 py-2 outline-none focus:border-[#e77600]"
+                  className="w-full min-w-0 text-sm border border-gray-300 rounded px-2.5 py-2 outline-none focus:border-[#e77600]"
                 />
-                <span className="text-gray-600">to</span>
+                <span className="text-gray-600 shrink-0">to</span>
                 <input
                   type="number"
                   min="0"
@@ -742,7 +742,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   placeholder="$ Max"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
-                  className="w-full border border-gray-300 rounded px-2 py-2 outline-none focus:border-[#e77600]"
+                  className="w-full min-w-0 text-sm border border-gray-300 rounded px-2.5 py-2 outline-none focus:border-[#e77600]"
                 />
               </div>
             </div>
