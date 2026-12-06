@@ -47,30 +47,30 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onSelectCatego
       </div>
 
       {/* Hero Banner with Desktop Slide-in Image */}
-      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-10 sm:py-16 md:py-20 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-12 sm:py-16 md:py-20 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Hero Text Content */}
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-400 text-xs sm:text-sm font-semibold mb-4 border border-white/10">
-                <Globe2 className="w-4 h-4 shrink-0" /> Global ICT &amp; Industrial Engineering Distribution
+                <Globe2 className="w-4 h-4" /> Global ICT &amp; Industrial Engineering Distribution
               </div>
-              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
                 Engineering Safety, Connectivity &amp; Industrial Protection
               </h1>
-              <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-300 max-w-2xl leading-relaxed">
+              <p className="mt-4 text-base sm:text-lg text-gray-300 max-w-2xl leading-relaxed">
                 Spinel Distribution Ltd is a global ICT Distribution company. We are a leading provider of ICT and Engineering products, security surveillance, Ex-communication systems, and heavy-duty equipment for hazardous zones.
               </p>
-              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
+              <div className="mt-8 flex flex-wrap gap-4">
                 <button
                   onClick={() => onNavigate('catalog')}
-                  className="w-full sm:w-auto justify-center px-6 py-3 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-sm sm:text-base shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-sm sm:text-base shadow-sm transition-all flex items-center gap-2 cursor-pointer"
                 >
                   Explore Products <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onNavigate('contact')}
-                  className="w-full sm:w-auto justify-center px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg text-sm sm:text-base border border-white/20 transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg text-sm sm:text-base border border-white/20 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   Contact Our Engineers <PhoneCall className="w-4 h-4" />
                 </button>
@@ -118,8 +118,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onSelectCatego
       </div>
 
       {/* Corporate Overview Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-8 relative z-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
             <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
               <Building2 className="w-6 h-6" />
@@ -233,14 +233,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onSelectCatego
       </div>
 
       {/* Why Choose Spinel Distribution */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16">
-        <div className="bg-white rounded-2xl p-5 sm:p-8 lg:p-12 border border-gray-200 shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+        <div className="bg-white rounded-2xl p-8 sm:p-12 border border-gray-200 shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-4">
                 <Award className="w-4 h-4" /> Proven Enterprise Standards
               </div>
-              <h3 className="text-xl sm:text-3xl font-extrabold text-gray-900 mb-4">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4">
                 Why Systems Integrators &amp; EPC Contractors Rely on Spinel
               </h3>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-6">
@@ -263,9 +263,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onSelectCatego
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-[#131921] to-[#232f3e] p-5 sm:p-8 rounded-xl text-white">
-              <h4 className="text-lg sm:text-xl font-bold mb-4 text-[#febd69]">Corporate Fast Facts</h4>
-              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            <div className="bg-gradient-to-br from-[#131921] to-[#232f3e] p-8 rounded-xl text-white">
+              <h4 className="text-xl font-bold mb-4 text-[#febd69]">Corporate Fast Facts</h4>
+              <div className="grid grid-cols-2 gap-6">
                 <div className="border-b border-gray-700 pb-4">
                   <div className="text-3xl font-extrabold text-white">100%</div>
                   <div className="text-xs text-gray-400 mt-1">Authorized &amp; Genuine Products</div>

@@ -23,12 +23,12 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
       </div>
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-10 sm:py-16">
+      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-400 text-xs sm:text-sm font-semibold mb-3 border border-white/10">
-            <Lock className="w-4 h-4 shrink-0" /> Data Protection &amp; Confidentiality
+            <Lock className="w-4 h-4" /> Data Protection &amp; Confidentiality
           </span>
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
             Privacy Policy &amp; Data Security Statement
           </h1>
           <p className="mt-4 text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
@@ -38,8 +38,8 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
       </div>
 
       {/* Main Content Body */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6">
-        <div className="bg-white p-5 sm:p-8 lg:p-12 rounded-xl border border-gray-200 shadow-sm space-y-6 sm:space-y-8 text-sm leading-relaxed text-gray-700">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+        <div className="bg-white p-6 sm:p-12 rounded-xl border border-gray-200 shadow-sm space-y-8 text-sm leading-relaxed text-gray-700">
           
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
@@ -114,13 +114,13 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
             </p>
           </section>
 
-          <div className="pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <p className="text-xs text-gray-500 min-w-0">
-              To exercise your data privacy rights or contact our Data Protection Officer (DPO), email <a href="mailto:privacy@spineldistribution.com" className="text-blue-600 hover:underline break-all">privacy@spineldistribution.com</a>.
+          <div className="pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-gray-500">
+              To exercise your data privacy rights or contact our Data Protection Officer (DPO), email <a href="mailto:privacy@spineldistribution.com" className="text-blue-600 hover:underline">privacy@spineldistribution.com</a>.
             </p>
             <button
               onClick={() => onNavigate('contact')}
-              className="w-full sm:w-auto justify-center px-5 py-2.5 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-5 py-2.5 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               Contact Privacy Team <ArrowRight className="w-3.5 h-3.5" />
             </button>

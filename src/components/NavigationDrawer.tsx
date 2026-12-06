@@ -50,10 +50,10 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       />
 
       {/* Drawer Content */}
-      <div className="relative w-full max-w-[calc(100vw-2rem)] sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
+      <div className="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
         
         {/* Drawer Header (Navy) */}
-        <div className="bg-[#232f3e] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-2 shrink-0">
+        <div className="bg-[#232f3e] text-white px-6 py-4 flex items-center justify-between shrink-0">
           {user ? (
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
@@ -127,10 +127,10 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onSelectCategory(activeCategory.name, sub);
                       onClose();
                     }}
-                    className="w-full text-left px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-black flex items-center justify-between"
+                    className="w-full text-left px-6 py-2 text-gray-700 hover:bg-gray-100 hover:text-black flex items-center justify-between"
                   >
                     <span>{sub}</span>
-                    <ChevronRight size={14} className="text-gray-400 shrink-0" />
+                    <ChevronRight size={14} className="text-gray-400" />
                   </button>
                 ))}
               </div>

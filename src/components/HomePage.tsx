@@ -352,7 +352,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         aria-label="Featured Hardware Categories"
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
-        className="relative min-h-[360px] h-[390px] sm:h-[440px] md:h-[490px] w-full overflow-hidden bg-black select-none"
+        className="relative h-[380px] sm:h-[440px] md:h-[500px] w-full overflow-hidden bg-black select-none"
       >
         
         {/* Render only current & adjacent slides for instant LCP and smooth transitions */}
@@ -381,25 +381,25 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="w-full h-full object-cover object-center transform scale-105"
               />
               {/* Gradient Tint */}
-              <div className={`absolute inset-0 bg-gradient-to-r ${s.accentColor} via-black/55 to-transparent`} />
+              <div className={`absolute inset-0 bg-gradient-to-r ${s.accentColor} via-black/50 to-transparent`} />
             </div>
           );
         })}
 
-        {/* Hero Slide Content: balanced inset clear of left/right carousel arrows & bottom overlap across mobile/tablet/desktop */}
-        <div className="relative w-full h-full px-14 sm:px-16 md:px-20 lg:px-24 flex flex-col justify-start pt-8 sm:pt-12 md:pt-14 pb-24 sm:pb-32 text-white z-20">
-          <div className="max-w-xl lg:max-w-2xl space-y-2.5 sm:space-y-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
+        {/* Hero Slide Content: 50px downward on mobile, 50px rightward on tablet, 100px rightward on desktop */}
+        <div className="relative w-full h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-start pt-3 sm:pt-6 md:pt-8 text-white z-20">
+          <div className="max-w-xl space-y-3 sm:space-y-4 translate-y-[50px] sm:translate-y-0 sm:translate-x-[50px] lg:translate-x-[100px] transition-transform duration-200">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
               {slide.title}
             </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-100 line-clamp-2 sm:line-clamp-3 drop-shadow">
+            <p className="text-xs sm:text-sm md:text-base text-gray-200 line-clamp-2 drop-shadow">
               {slide.subtitle}
             </p>
-            <div className="pt-0.5">
+            <div>
               <button
                 type="button"
                 onClick={() => onSelectCategory(slide.category, slide.subcategory)}
-                className="bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold px-4 sm:px-6 py-2.5 rounded shadow-lg text-xs sm:text-sm transition-all transform hover:scale-[1.02] cursor-pointer min-h-[40px]"
+                className="bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold px-5 sm:px-6 py-2.5 rounded shadow-lg text-xs sm:text-sm transition-all transform hover:scale-[1.02] cursor-pointer min-h-[40px]"
               >
                 {slide.ctaText}
               </button>
@@ -407,47 +407,47 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        {/* Hero Slider Nav Arrows positioned clear of content */}
+        {/* Hero Slider Nav Arrows aligned with the visible text area */}
         <button
           type="button"
           onClick={() => setCurrentSlide(prev => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-          className="absolute left-1.5 sm:left-3 top-[40%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 text-white/90 hover:text-white bg-black/45 hover:bg-black/75 rounded transition-colors cursor-pointer"
+          className="absolute left-2 top-[35%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
           aria-label="Previous slide"
         >
-          <ChevronLeft size={26} aria-hidden="true" />
+          <ChevronLeft size={28} aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => setCurrentSlide(prev => (prev + 1) % HERO_SLIDES.length)}
-          className="absolute right-1.5 sm:right-3 top-[40%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 text-white/90 hover:text-white bg-black/45 hover:bg-black/75 rounded transition-colors cursor-pointer"
+          className="absolute right-2 top-[35%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
           aria-label="Next slide"
         >
-          <ChevronRight size={26} aria-hidden="true" />
+          <ChevronRight size={28} aria-hidden="true" />
         </button>
 
         {/* Bottom Gradient Fade into Gray Background */}
-        <div className="absolute bottom-0 inset-x-0 h-28 sm:h-32 bg-gradient-to-t from-[#eaeded] via-[#eaeded]/75 to-transparent pointer-events-none z-20" />
+        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#eaeded] via-[#eaeded]/70 to-transparent pointer-events-none z-20" />
       </section>
 
-      {/* 2. OVERLAPPING 4-ITEM / FEATURED BENTO CARDS */}
-      <section aria-label="Featured Hardware Departments" className="w-full px-3 sm:px-[20px] relative -mt-20 sm:-mt-28 md:-mt-36 z-20">
+      {/* 2. OVERLAPPING 4-ITEM / FEATURED BENTO CARDS with 20px gutter */}
+      <section aria-label="Featured Hardware Departments" className="w-full px-[20px] relative -mt-24 sm:-mt-36 z-20">
         
-        {/* 4-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-[12px]">
+        {/* 4-Column Grid with 10px gap increasing the width of the 4 sections */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px]">
           
           {/* Box 1: Video Surveillance */}
-          <div className="bg-white p-4 sm:p-4.5 rounded-[16px] sm:rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div className="bg-white p-4.5 rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 mb-3 leading-snug">
+              <h2 className="text-lg font-bold text-gray-900 mb-3 leading-snug">
                 Video Surveillance &amp; Cameras
               </h2>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5">
+              <div className="grid grid-cols-2 gap-3 mb-3.5">
                 <button
                   type="button"
                   onClick={() => onSelectCategory('Video Surveillance & Cameras', 'Bullet Cameras')}
                   className="cursor-pointer group flex flex-col text-left rounded-[10px]"
                 >
-                  <div className="w-full h-24 sm:h-32 bg-white flex items-center justify-center overflow-hidden rounded-[10px]">
+                  <div className="w-full h-28 sm:h-32 bg-white flex items-center justify-center overflow-hidden rounded-[10px]">
                     <img 
                       src={optimizeImageUrl('https://res.cloudinary.com/bmv4hvtk/image/upload/v1789800516/bullet.jpg', 360)} 
                       alt="Bullet Cameras"

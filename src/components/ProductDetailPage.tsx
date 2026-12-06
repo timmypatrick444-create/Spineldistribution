@@ -87,36 +87,36 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     .slice(0, 8);
 
   return (
-    <div className="w-full px-3 sm:px-[20px] py-4 sm:py-6 font-sans">
+    <div className="w-full px-[20px] py-6 font-sans">
       
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6 flex-wrap min-w-0">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 mb-6 flex-wrap">
         <button
           type="button"
           onClick={() => onSelectCategory(product.category)}
-          className="hover:underline cursor-pointer hover:text-blue-700 font-medium text-left"
+          className="hover:underline cursor-pointer hover:text-blue-700 font-medium"
         >
           {product.category}
         </button>
-        <ChevronRight size={14} aria-hidden="true" className="text-gray-400 shrink-0" />
+        <ChevronRight size={14} aria-hidden="true" className="text-gray-400" />
         <button
           type="button"
           onClick={() => onSelectCategory(product.category, product.subcategory)}
-          className="hover:underline cursor-pointer hover:text-blue-700 font-medium text-left"
+          className="hover:underline cursor-pointer hover:text-blue-700 font-medium"
         >
           {product.subcategory}
         </button>
-        <ChevronRight size={14} aria-hidden="true" className="text-gray-400 shrink-0" />
-        <span aria-current="page" className="text-gray-900 font-semibold truncate max-w-full sm:max-w-md">
+        <ChevronRight size={14} aria-hidden="true" className="text-gray-400" />
+        <span aria-current="page" className="text-gray-900 font-semibold truncate max-w-xs sm:max-w-md">
           {product.sku}
         </span>
       </nav>
 
-      {/* Main PDP 3-Column Layout (Gallery | Details | Buy Box) with balanced Tablet MD pairing */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+      {/* Main PDP 3-Column Layout (Gallery | Details | Buy Box) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Left: Interactive Image Gallery */}
-        <div className="md:col-span-6 lg:col-span-5 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 lg:sticky lg:top-24 min-w-0">
+        {/* Left: Interactive Image Gallery (Col 1-5) */}
+        <div className="lg:col-span-5 flex flex-col-reverse sm:flex-row gap-4 lg:sticky lg:top-24">
           
           {/* Thumbnails */}
           <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible shrink-0 pb-2 sm:pb-0">
@@ -146,7 +146,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           {/* Active Large Display */}
-          <div className="flex-1 bg-white border border-gray-200 rounded-xl p-4 sm:p-8 flex items-center justify-center min-h-[250px] sm:min-h-[380px] lg:min-h-[420px] max-h-[480px] shadow-xs overflow-hidden">
+          <div className="flex-1 bg-white border border-gray-200 rounded-xl p-6 sm:p-8 flex items-center justify-center min-h-[340px] sm:min-h-[420px] max-h-[500px] shadow-xs">
             <img 
               src={optimizeImageUrl(product.images[activeImageIndex] || product.images[0], 900)} 
               alt={product.name}
@@ -161,8 +161,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         </div>
 
-        {/* Center: Title, Brand, Specs & Features */}
-        <div className="md:col-span-6 lg:col-span-4 space-y-5 min-w-0">
+        {/* Center: Title, Brand, Specs & Features (Col 6-9) */}
+        <div className="lg:col-span-4 space-y-5">
           
           {/* Brand Link */}
           <div className="text-xs sm:text-sm text-blue-700 font-semibold hover:underline cursor-pointer">
@@ -170,7 +170,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           {/* Product Title */}
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug break-words">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 leading-snug">
             {product.name}
           </h1>
 
@@ -251,9 +251,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
               <div className="divide-y divide-gray-100">
                 {Object.entries(product.specs).map(([key, val]) => (
-                  <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-3 px-4 py-2.5">
-                    <span className="font-semibold text-gray-600 break-words">{key}</span>
-                    <span className="sm:col-span-2 text-gray-900 font-medium break-words">{val}</span>
+                  <div key={key} className="grid grid-cols-3 px-4 py-2.5">
+                    <span className="font-semibold text-gray-600">{key}</span>
+                    <span className="col-span-2 text-gray-900 font-medium">{val}</span>
                   </div>
                 ))}
               </div>
@@ -264,7 +264,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {product.features && product.features.length > 0 && (
             <div className="pt-2">
               <h3 className="font-bold text-sm sm:text-base text-gray-900 mb-2">About this item</h3>
-              <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-gray-700 break-words">
+              <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-gray-700">
                 {product.features.map((f, i) => (
                   <li key={i}>{f}</li>
                 ))}
@@ -274,9 +274,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         </div>
 
-        {/* Right: Buy Box */}
-        <div className="md:col-span-12 lg:col-span-3 min-w-0">
-          <div className="bg-white border border-gray-300 rounded-xl p-4 sm:p-6 shadow-sm space-y-4 text-xs sm:text-sm">
+        {/* Right: Buy Box (Col 10-12) */}
+        <div className="lg:col-span-3">
+          <div className="bg-white border border-gray-300 rounded-xl p-5 sm:p-6 shadow-sm space-y-4 text-xs sm:text-sm">
             
             {/* Price in Buy Box */}
             <div className="text-2xl sm:text-3xl font-extrabold text-[#b12704]">
@@ -404,12 +404,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
       {/* Multiple Recommendations / Related Products Section */}
       {relatedRecommendations.length > 0 && (
-        <section className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t border-gray-300">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <div className="min-w-0">
-              <h2 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Sparkles size={20} className="text-amber-500 shrink-0" />
-                <span>Recommended Equipment &amp; Related Hardware</span>
+        <section className="mt-16 pt-10 border-t border-gray-300">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Sparkles size={22} className="text-amber-500" />
+                Recommended Equipment &amp; Related Hardware
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Engineered to deploy seamlessly with {product.name}
@@ -418,20 +418,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <button
               type="button"
               onClick={() => onSelectCategory(product.category)}
-              className="text-xs sm:text-sm text-blue-700 hover:text-[#c45500] hover:underline font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+              className="text-xs sm:text-sm text-blue-700 hover:text-[#c45500] hover:underline font-semibold flex items-center gap-1"
             >
               <span>View all in {product.category}</span>
               <ArrowRight size={14} />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {relatedRecommendations.map((rec) => {
               const recHasPrice = !!(rec.priceUSD && rec.priceUSD > 0);
               return (
                 <article
                   key={rec.id}
-                  className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:shadow-md group min-w-0"
+                  className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-4 flex flex-col justify-between transition-all hover:shadow-md group"
                 >
                   <button
                     type="button"

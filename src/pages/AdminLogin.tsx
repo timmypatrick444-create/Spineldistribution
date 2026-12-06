@@ -35,15 +35,15 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="w-full py-8 sm:py-16 px-3 sm:px-[20px] flex flex-col justify-center items-center font-sans">
-      <div className="w-full max-w-md bg-white border border-gray-300 rounded-xl shadow-sm p-5 sm:p-8 space-y-6">
+    <div className="w-full py-16 px-[20px] flex flex-col justify-center items-center font-sans">
+      <div className="w-full max-w-md bg-white border border-gray-300 rounded-xl shadow-sm p-8 space-y-6">
         
         {/* Security Shield Header */}
         <div className="text-center space-y-2">
           <div className="w-14 h-14 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto text-[#c45500]">
             <Shield size={28} />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
             Admin Sign In
           </h1>
         </div>
@@ -57,9 +57,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
         )}
 
         {/* Credentials Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-gray-700 mb-1.5 text-xs">
+            <label className="block font-semibold text-gray-700 mb-1.5">
               Technical Email ID
             </label>
             <div className="relative">
@@ -68,7 +68,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
                 placeholder="tech-admin@spineldistribution.com"
                 value={technicalEmail}
                 onChange={(e) => setTechnicalEmail(e.target.value)}
-                className="w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-9 pr-3 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#e77600] focus:ring-1 focus:ring-[#e77600]"
+                className="w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-9 pr-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#e77600] focus:ring-1 focus:ring-[#e77600]"
                 required
               />
               <Mail size={16} className="absolute left-3 top-3 text-gray-400" />
@@ -76,7 +76,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
           </div>
 
           <div>
-            <label className="block font-semibold text-gray-700 mb-1.5 text-xs">
+            <label className="block font-semibold text-gray-700 mb-1.5">
               Access Key
             </label>
             <div className="relative">
@@ -85,7 +85,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
                 placeholder="Enter authorized access key"
                 value={accessKey}
                 onChange={(e) => setAccessKey(e.target.value)}
-                className="w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-9 pr-3 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#e77600] focus:ring-1 focus:ring-[#e77600]"
+                className="w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-9 pr-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#e77600] focus:ring-1 focus:ring-[#e77600]"
                 required
               />
               <KeyRound size={16} className="absolute left-3 top-3 text-gray-400" />
@@ -95,7 +95,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-gray-900 font-bold py-2.5 px-4 rounded-lg shadow-xs transition-all cursor-pointer text-sm sm:text-xs flex items-center justify-center gap-2 border border-[#fcd200] mt-2"
+            className="w-full bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-gray-900 font-bold py-2.5 px-4 rounded-lg shadow-xs transition-all cursor-pointer text-xs flex items-center justify-center gap-2 border border-[#fcd200] mt-2"
           >
             <Shield size={15} />
             <span>{loading ? 'Verifying Credentials...' : 'Sign In to Dashboard'}</span>

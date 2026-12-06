@@ -70,14 +70,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
           </div>
 
           {/* Social Media Links */}
-          <div className="flex flex-wrap items-center gap-2.5 mt-2 pt-1">
+          <div className="flex items-center gap-2.5 mt-2 pt-1">
             {/* Facebook */}
             <a 
               href="https://www.facebook.com/spineldistribution"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on Facebook"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-[#1877f2] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-[#1877f2] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="Facebook"
             >
               <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -91,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on Instagram"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-[#e4405f] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-[#e4405f] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="Instagram"
             >
               <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on X"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-black hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-black hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="X"
             >
               <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -119,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on LinkedIn"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-[#0077b5] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-[#0077b5] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="LinkedIn"
             >
               <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -133,7 +133,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on YouTube"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-[#ff0000] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-[#ff0000] hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="YouTube"
             >
               <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -147,7 +147,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Spinel Distribution on TikTok"
-              className="w-10 h-10 rounded-full bg-[#37475a] hover:bg-black hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
+              className="w-9 h-9 rounded-full bg-[#37475a] hover:bg-black hover:text-white text-gray-200 flex items-center justify-center transition-all duration-200"
               title="TikTok"
             >
               <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -254,7 +254,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
       {/* Bottom Legal bar with 20px gutter */}
       <div className="bg-[#131921] px-4 sm:px-6 lg:px-8 py-6 text-center text-xs sm:text-sm text-gray-300 border-t border-gray-800">
         <div className="max-w-7xl mx-auto">
-          <nav aria-label="Legal and Support Links" className="flex flex-wrap justify-center gap-x-5 gap-y-2.5 sm:gap-6 mb-2.5">
+          <nav aria-label="Legal and Support Links" className="flex flex-wrap justify-center gap-6 mb-2.5">
             <button type="button" onClick={() => { onNavigate('terms-of-use'); scrollToTop(); }} className="hover:underline cursor-pointer hover:text-white transition-colors">
               Terms of Use
             </button>

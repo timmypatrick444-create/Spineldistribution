@@ -55,11 +55,11 @@ export const CartPage: React.FC<CartPageProps> = ({
   const hasUnpricedCartItems = cart.some(item => !item.product.priceUSD || item.product.priceUSD <= 0);
 
   return (
-    <div className="w-full px-3 sm:px-[20px] py-5 sm:py-8 font-sans">
-      <div className={`grid grid-cols-1 ${cart.length > 0 ? 'lg:grid-cols-12' : ''} gap-6 lg:gap-8 items-start`}>
+    <div className="w-full px-[20px] py-8 font-sans">
+      <div className={`grid grid-cols-1 ${cart.length > 0 ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>
         
         {/* Left: Cart Items List (Full width when empty, Col 1-8 / Col 1-9 on XL when items present) */}
-        <div className={`${cart.length > 0 ? 'lg:col-span-8 xl:col-span-9' : 'w-full'} bg-white p-4 sm:p-6 lg:p-8 rounded-xl border border-gray-200 shadow-xs min-w-0`}>
+        <div className={`${cart.length > 0 ? 'lg:col-span-8 xl:col-span-9' : 'w-full'} bg-white p-6 sm:p-8 rounded-xl border border-gray-200 shadow-xs`}>
           
           <div className="flex items-center justify-between pb-4 border-b border-gray-200 flex-wrap gap-2">
             <div>
@@ -120,14 +120,14 @@ export const CartPage: React.FC<CartPageProps> = ({
                     </div>
 
                     {/* Item Details */}
-                    <div className="flex-1 min-w-0 space-y-1.5 w-full">
-                      <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider break-words">
+                    <div className="flex-1 space-y-1.5">
+                      <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                         {item.product.brand} • SKU: {item.product.sku}
                       </div>
 
                       <h2 
                         onClick={() => onSelectProduct(item.product)}
-                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-[#c45500] cursor-pointer leading-snug line-clamp-2 break-words"
+                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-[#c45500] cursor-pointer leading-snug line-clamp-2"
                       >
                         {item.product.name}
                       </h2>
@@ -143,11 +143,11 @@ export const CartPage: React.FC<CartPageProps> = ({
 
                       {/* Quantity & Delete Controls */}
                       <div className="flex items-center gap-3.5 pt-1 flex-wrap">
-                        <div className="flex items-center border border-gray-300 rounded-lg bg-gray-50 overflow-hidden">
+                        <div className="flex items-center border border-gray-300 rounded-lg bg-gray-50">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center hover:bg-gray-200 text-gray-700 font-bold transition-colors cursor-pointer"
+                            className="px-2.5 py-1 hover:bg-gray-200 text-gray-700 font-bold transition-colors cursor-pointer"
                             title="Decrease quantity"
                           >
                             <Minus size={13} />
@@ -158,7 +158,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center hover:bg-gray-200 text-gray-700 font-bold transition-colors cursor-pointer"
+                            className="px-2.5 py-1 hover:bg-gray-200 text-gray-700 font-bold transition-colors cursor-pointer"
                             title="Increase quantity"
                           >
                             <Plus size={13} />
@@ -191,7 +191,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                     </div>
 
                     {/* Item Price */}
-                    <div className="text-left sm:text-right shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div className="text-right shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                       {itemHasPrice ? (
                         <>
                           <div className="text-base sm:text-lg font-bold text-[#b12704]">
@@ -204,7 +204,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                           )}
                         </>
                       ) : (
-                        <div className="text-left sm:text-right">
+                        <div className="text-right">
                           <span className="inline-block bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded border border-amber-300">
                             Price on Request
                           </span>
@@ -236,7 +236,7 @@ export const CartPage: React.FC<CartPageProps> = ({
 
         {/* Right: Order Summary (Col 9-12 / Col 10-12 on XL) */}
         {cart.length > 0 && (
-          <div className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-xs space-y-4 min-w-0">
+          <div className="lg:col-span-4 xl:col-span-3 bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-xs space-y-4">
             
             {/* Enterprise Delivery Banner */}
             <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-lg flex items-start gap-2.5">
@@ -327,13 +327,13 @@ export const CartPage: React.FC<CartPageProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {recommendations.map((rec) => {
               const recHasPrice = !!(rec.priceUSD && rec.priceUSD > 0);
               return (
                 <div
                   key={rec.id}
-                  className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between transition-all hover:shadow-md group min-w-0"
+                  className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-3.5 flex flex-col justify-between transition-all hover:shadow-md group"
                 >
                   <div 
                     onClick={() => onSelectProduct(rec)}
