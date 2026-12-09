@@ -20,6 +20,23 @@ FileETag None
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteCond %{HTTP:X-Forwarded-SSL} !on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 1.5 Redirect legacy /admin paths on main domain to dedicated admin subdomain
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
+  RewriteRule ^admin/?$ https://admin.spineldistribution.com/ [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
+  RewriteRule ^admin/dashboard/?$ https://admin.spineldistribution.com/dashboard [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
+  RewriteRule ^admin/(.*)$ https://admin.spineldistribution.com/$1 [L,R=301]
+
+  # Canonicalize legacy paths when already on admin subdomain
+  RewriteCond %{HTTP_HOST} ^admin\.spineldistribution\.com$ [NC]
+  RewriteRule ^admin/?$ / [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^admin\.spineldistribution\.com$ [NC]
+  RewriteRule ^admin/dashboard/?$ /dashboard [L,R=301]
 </IfModule>
 
 # 2. Fast Image/Asset Caching + Fresh HTML Delivery

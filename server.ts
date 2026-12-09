@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import zlib from 'zlib';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
 import dns from 'dns';
@@ -29,6 +30,8 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 const app = express();
+// Trust reverse proxy headers (cPanel Apache/Passenger & Cloud proxies) for HTTPS/Host detection
+app.set('trust proxy', 1);
 // Dev server and AI Studio container proxy must always run on port 3000.
 // On cPanel production, Phusion Passenger assigns a dynamic socket path or internal port via process.env.PORT.
 let cliPort: string | undefined;
@@ -141,9 +144,14 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Environment variables configuration (All sensitive data parsed through server env)
-const ADMIN_TECHNICAL_EMAIL = (process.env.ADMIN_TECHNICAL_EMAIL || 'admin@spineldistribution.com').replace(/^["']|["']$/g, '').trim().toLowerCase();
-const ADMIN_ACCESS_KEY = (process.env.ADMIN_ACCESS_KEY || 'SPINEL_SECURE_ACCESS_2026_KEY').replace(/^["']|["']$/g, '').trim();
+// Environment variables configuration (All sensitive data parsed strictly through server env)
+const getConfiguredAdminEmail = () =>
+  (process.env.ADMIN_TECHNICAL_EMAIL || '').replace(/^["']|["']$/g, '').trim().toLowerCase();
+const getConfiguredAdminAccessKey = () =>
+  (process.env.ADMIN_ACCESS_KEY || '').replace(/^["']|["']$/g, '').trim();
+const getConfiguredAdminAccessKeyHash = () =>
+  (process.env.ADMIN_ACCESS_KEY_HASH || '').replace(/^["']|["']$/g, '').trim();
+
 const USD_TO_NGN_EXCHANGE_RATE = parseFloat(process.env.USD_TO_NGN_EXCHANGE_RATE || '1580');
 const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_spinel_sample_distribution';
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || '';
@@ -1185,8 +1193,192 @@ async function markUserAsVerified(email: string): Promise<boolean> {
   return true;
 }
 
-// Active admin session tokens in memory
-const activeAdminTokens = new Set<string>();
+// Active admin sessions in memory (CSPRNG tokens -> verified admin metadata & expiry)
+interface AdminSession {
+  email: string;
+  role: 'admin';
+  active: boolean;
+  createdAt: number;
+  expiresAt: number;
+}
+const activeAdminSessions = new Map<string, AdminSession>();
+
+// Optional in-memory claimed admin hash ONLY when server env credentials are unset
+let claimedAdminAccount: {
+  email: string;
+  passwordHash: string;
+  role: 'admin';
+  active: boolean;
+  createdAt: string;
+} | null = null;
+
+// Brute-force protection for /api/admin/login
+const adminLoginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const ADMIN_COOKIE_NAME = 'spinel_admin_session';
+
+function timingSafeStringMatch(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function isEnvAdminConfigured(): boolean {
+  return Boolean(
+    getConfiguredAdminEmail() &&
+    (getConfiguredAdminAccessKey() || getConfiguredAdminAccessKeyHash())
+  );
+}
+
+function isAdminBootstrapAvailable(): boolean {
+  return !isEnvAdminConfigured() && !claimedAdminAccount;
+}
+
+function parseCookies(req: express.Request): Record<string, string> {
+  const header = req.headers.cookie;
+  const cookies: Record<string, string> = {};
+  if (!header) return cookies;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    try {
+      cookies[key] = decodeURIComponent(val);
+    } catch {
+      cookies[key] = val;
+    }
+  }
+  return cookies;
+}
+
+function isHttpsRequest(req: express.Request): boolean {
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || '').split(',')[0].trim().toLowerCase();
+  const ssl = String(req.headers['x-forwarded-ssl'] || '').toLowerCase();
+  return Boolean(req.secure || proto === 'https' || ssl === 'on');
+}
+
+function setAdminSessionCookie(req: express.Request, res: express.Response, token: string) {
+  const secure = isHttpsRequest(req);
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'Path=/',
+    `Max-Age=${Math.floor(ADMIN_SESSION_TTL_MS / 1000)}`
+  ];
+  if (secure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function clearAdminSessionCookie(req: express.Request, res: express.Response) {
+  const secure = isHttpsRequest(req);
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  ];
+  if (secure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function getAdminSessionFromRequest(req: express.Request): { token: string; session: AdminSession; viaCookie: boolean } | null {
+  const authHeader = req.headers.authorization;
+  const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
+  if (bearerToken) {
+    const session = activeAdminSessions.get(bearerToken);
+    if (session) {
+      if (session.expiresAt > Date.now() && session.active && session.role === 'admin') {
+        return { token: bearerToken, session, viaCookie: false };
+      }
+      activeAdminSessions.delete(bearerToken);
+    }
+  }
+
+  const cookies = parseCookies(req);
+  const cookieToken = cookies[ADMIN_COOKIE_NAME];
+  if (cookieToken) {
+    const session = activeAdminSessions.get(cookieToken);
+    if (session) {
+      if (session.expiresAt > Date.now() && session.active && session.role === 'admin') {
+        return { token: cookieToken, session, viaCookie: true };
+      }
+      activeAdminSessions.delete(cookieToken);
+    }
+  }
+
+  return null;
+}
+
+function isSameOriginOrCustomHeader(req: express.Request): boolean {
+  const customHeader = String(req.headers['x-requested-with'] || '');
+  if (customHeader === 'SpinelAdminPortal') {
+    return true;
+  }
+
+  const expectedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const origin = String(req.headers.origin || '').trim();
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      return originHost === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+
+  const referer = String(req.headers.referer || '').trim();
+  if (referer) {
+    try {
+      const refHost = new URL(referer).host.toLowerCase();
+      return refHost === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+function getHostContext(req: express.Request) {
+  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  const hostname = rawHost.split(':')[0];
+  const configuredAdminHost = (process.env.ADMIN_SUBDOMAIN_HOST || 'admin.spineldistribution.com')
+    .toLowerCase()
+    .trim();
+  const configuredStorefrontHost = (process.env.PRIMARY_STOREFRONT_HOST || 'spineldistribution.com')
+    .toLowerCase()
+    .trim();
+
+  const isAdminSubdomain = hostname === configuredAdminHost || hostname.startsWith('admin.');
+  const isProductionStorefront =
+    hostname === configuredStorefrontHost || hostname === `www.${configuredStorefrontHost}`;
+  const isPreviewOrLocal =
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.run.app');
+
+  return {
+    rawHost,
+    hostname,
+    configuredAdminHost,
+    configuredStorefrontHost,
+    isAdminSubdomain,
+    isProductionStorefront,
+    isPreviewOrLocal
+  };
+}
 
 // Active customer user session tokens mapped to user details for RBAC & privacy
 interface UserSession {
@@ -1197,40 +1389,38 @@ interface UserSession {
 }
 const activeUserSessions = new Map<string, UserSession>();
 
-// Helper to determine requester identity and authorization
+// Helper to determine requester identity and authorization (Strictly separates admin & customer sessions)
 function getRequesterAuth(req: express.Request): { isAdmin: boolean; email: string | null } {
+  const adminAuth = getAdminSessionFromRequest(req);
+  const isAdmin = Boolean(adminAuth);
+
   const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
-  const isAdmin = Boolean(
-    (token && activeAdminTokens.has(token)) ||
-    (req.query.admin === 'true' && token && activeAdminTokens.has(token))
-  );
+  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
 
   let email: string | null = null;
   if (token && activeUserSessions.has(token)) {
     email = activeUserSessions.get(token)!.email.toLowerCase();
   }
 
-  // Also inspect query or body parameter
-  const qEmail = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : null;
-  const bEmail = typeof req.body?.customerEmail === 'string'
-    ? req.body.customerEmail.trim().toLowerCase()
-    : (typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : null);
-
-  if (!email) {
-    email = qEmail || bEmail;
-  }
-
   return { isAdmin, email };
 }
 
-// Middleware to verify admin token
+// Middleware to verify active authenticated administrator
 function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
-  const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
-  if (!token || !activeAdminTokens.has(token)) {
-    return res.status(401).json({ error: 'Unauthorized: Admin access required.' });
+  const adminAuth = getAdminSessionFromRequest(req);
+  if (!adminAuth) {
+    return res.status(401).json({ error: 'Unauthorized: Administrator authentication required.' });
   }
+
+  // CSRF check when relying on cookie auth for state-changing requests
+  const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+  if (adminAuth.viaCookie && mutatingMethods.has(req.method.toUpperCase())) {
+    if (!isSameOriginOrCustomHeader(req)) {
+      return res.status(403).json({ error: 'Forbidden: Cross-origin request blocked.' });
+    }
+  }
+
+  (req as any).adminSession = adminAuth.session;
   next();
 }
 
@@ -1761,13 +1951,12 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// Logout endpoint to invalidate active session tokens
+// Customer logout endpoint (strictly isolated from admin sessions)
 app.post('/api/auth/logout', (req, res) => {
   const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
   if (token) {
     activeUserSessions.delete(token);
-    activeAdminTokens.delete(token);
   }
   res.json({ success: true, message: 'Logged out successfully' });
 });
@@ -1992,8 +2181,8 @@ app.post('/api/auth/reset-password', async (req, res) => {
   }
 });
 
-// Diagnostic System Health Check (Database and Email status)
-app.get('/api/system/health', async (req, res) => {
+// Diagnostic System Health Check (Admin only)
+app.get('/api/system/health', requireAdmin, async (req, res) => {
   loadAllPossibleEnvFiles();
   const pool = await getOrInitDbPool();
   let dbStatus = 'disconnected';
@@ -2052,8 +2241,8 @@ app.get('/api/system/health', async (req, res) => {
   });
 });
 
-// Get current email config (passwords masked)
-app.get('/api/system/email-config', (req, res) => {
+// Get current email config (Admin only, passwords masked)
+app.get('/api/system/email-config', requireAdmin, (req, res) => {
   loadAllPossibleEnvFiles();
   const rawUser = process.env.SMTP_USER || '';
   const rawHost = process.env.SMTP_HOST || '';
@@ -2070,8 +2259,8 @@ app.get('/api/system/email-config', (req, res) => {
   });
 });
 
-// Save email config to db_config.json and process.env
-app.post('/api/system/email-config', async (req, res) => {
+// Save email config to db_config.json and process.env (Admin only)
+app.post('/api/system/email-config', requireAdmin, async (req, res) => {
   const { smtpHost, smtpPort, smtpUser, smtpPassword, smtpFrom, testRecipient } = req.body;
 
   try {
@@ -2118,8 +2307,8 @@ app.post('/api/system/email-config', async (req, res) => {
   }
 });
 
-// Realtime test email endpoint for instant browser testing
-app.all('/api/system/test-email', async (req, res) => {
+// Realtime test email endpoint (Admin only)
+app.all('/api/system/test-email', requireAdmin, async (req, res) => {
   const to = (req.query.to || req.body?.to || 'timmypatrick444@gmail.com').toString().trim();
   if (!to || !to.includes('@')) {
     return res.status(400).json({ error: 'Please provide a valid email address via ?to=your@email.com' });
@@ -2139,23 +2328,139 @@ app.all('/api/system/test-email', async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// ADMIN AUTHENTICATION & MANAGEMENT
+// ADMIN AUTHENTICATION & MANAGEMENT (Isolated Admin Portal)
 // -------------------------------------------------------------
 
-// Admin login with Technical Email ID and Access Key
-app.post('/api/admin/login', (req, res) => {
-  const { technicalEmail, accessKey } = req.body;
+// Admin setup status check (never leaks emails, keys, or hashes)
+app.get('/api/admin/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    setupRequired: isAdminBootstrapAvailable()
+  });
+});
 
-  if (!technicalEmail || !accessKey) {
+// One-time first-run admin claim/bootstrap (permanently disabled once configured via env or claimed)
+app.post('/api/admin/bootstrap', async (req, res) => {
+  if (!isAdminBootstrapAvailable()) {
+    return res.status(403).json({
+      error: 'Administrator credentials are already configured.'
+    });
+  }
+
+  const { technicalEmail, accessKey } = req.body || {};
+  const cleanEmail = typeof technicalEmail === 'string' ? technicalEmail.trim().toLowerCase() : '';
+  const cleanKey = typeof accessKey === 'string' ? accessKey.trim() : '';
+
+  if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+    return res.status(400).json({ error: 'Please enter a valid Technical Email ID.' });
+  }
+
+  if (!cleanKey || cleanKey.length < 8) {
+    return res.status(400).json({ error: 'Access Key must be at least 8 characters long.' });
+  }
+
+  try {
+    const passwordHash = await bcrypt.hash(cleanKey, 12);
+    claimedAdminAccount = {
+      email: cleanEmail,
+      passwordHash,
+      role: 'admin',
+      active: true,
+      createdAt: new Date().toISOString()
+    };
+
+    const token = crypto.randomBytes(32).toString('hex');
+    activeAdminSessions.set(token, {
+      email: cleanEmail,
+      role: 'admin',
+      active: true,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + ADMIN_SESSION_TTL_MS
+    });
+
+    setAdminSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(201).json({
+      success: true,
+      token,
+      email: cleanEmail,
+      role: 'admin'
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: 'Failed to initialize administrator account.' });
+  }
+});
+
+// Admin login with Technical Email ID and Access Key
+app.post('/api/admin/login', async (req, res) => {
+  const clientIp = String(req.ip || req.socket.remoteAddress || 'unknown');
+  const now = Date.now();
+  const attemptRecord = adminLoginAttempts.get(clientIp);
+  if (attemptRecord && attemptRecord.resetAt > now && attemptRecord.count >= 10) {
+    return res.status(429).json({
+      error: 'Too many failed authentication attempts. Please wait 15 minutes before trying again.'
+    });
+  }
+
+  const { technicalEmail, accessKey } = req.body || {};
+  if (!technicalEmail || !accessKey || typeof technicalEmail !== 'string' || typeof accessKey !== 'string') {
     return res.status(400).json({ error: 'Both Technical Email ID and Access Key are required.' });
   }
 
-  const inputEmail = String(technicalEmail).trim().toLowerCase();
-  const inputKey = String(accessKey).trim();
+  const inputEmail = technicalEmail.trim().toLowerCase();
+  const inputKey = accessKey.trim();
 
-  if (inputEmail === ADMIN_TECHNICAL_EMAIL && inputKey === ADMIN_ACCESS_KEY) {
-    const token = `adm_token_${Date.now()}_${Math.random().toString(36).substring(2, 12)}`;
-    activeAdminTokens.add(token);
+  if (isAdminBootstrapAvailable()) {
+    return res.status(403).json({
+      error: 'Administrator credentials have not been configured on this server yet.',
+      setupRequired: true
+    });
+  }
+
+  let authorized = false;
+
+  if (isEnvAdminConfigured()) {
+    const expectedEmail = getConfiguredAdminEmail();
+    const expectedKey = getConfiguredAdminAccessKey();
+    const expectedHash = getConfiguredAdminAccessKeyHash();
+
+    const emailMatches = timingSafeStringMatch(inputEmail, expectedEmail);
+    let keyMatches = false;
+    if (expectedHash) {
+      try {
+        keyMatches = await bcrypt.compare(inputKey, expectedHash);
+      } catch {
+        keyMatches = false;
+      }
+    } else if (expectedKey) {
+      keyMatches = timingSafeStringMatch(inputKey, expectedKey);
+    }
+
+    authorized = emailMatches && keyMatches;
+  } else if (claimedAdminAccount && claimedAdminAccount.active) {
+    const emailMatches = timingSafeStringMatch(inputEmail, claimedAdminAccount.email);
+    let keyMatches = false;
+    try {
+      keyMatches = await bcrypt.compare(inputKey, claimedAdminAccount.passwordHash);
+    } catch {
+      keyMatches = false;
+    }
+    authorized = emailMatches && keyMatches;
+  }
+
+  if (authorized) {
+    adminLoginAttempts.delete(clientIp);
+    const token = crypto.randomBytes(32).toString('hex');
+    activeAdminSessions.set(token, {
+      email: inputEmail,
+      role: 'admin',
+      active: true,
+      createdAt: now,
+      expiresAt: now + ADMIN_SESSION_TTL_MS
+    });
+
+    setAdminSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
     return res.json({
       success: true,
       token,
@@ -2164,12 +2469,39 @@ app.post('/api/admin/login', (req, res) => {
     });
   }
 
+  const currentCount = (attemptRecord && attemptRecord.resetAt > now) ? attemptRecord.count : 0;
+  adminLoginAttempts.set(clientIp, {
+    count: currentCount + 1,
+    resetAt: (attemptRecord && attemptRecord.resetAt > now) ? attemptRecord.resetAt : now + 15 * 60 * 1000
+  });
+
   return res.status(401).json({ error: 'Invalid Technical Email ID or Access Key. Access denied.' });
 });
 
-// Verify Admin token
-app.get('/api/admin/verify', requireAdmin, (req, res) => {
-  res.json({ valid: true, role: 'admin' });
+// Admin logout endpoint (invalidates active token & clears HttpOnly cookie)
+app.post('/api/admin/logout', (req, res) => {
+  const adminAuth = getAdminSessionFromRequest(req);
+  if (adminAuth) {
+    activeAdminSessions.delete(adminAuth.token);
+  }
+  clearAdminSessionCookie(req, res);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, message: 'Administrator signed out successfully.' });
+});
+
+// Verify Admin session (checks Bearer token OR HttpOnly cookie)
+app.get('/api/admin/verify', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const adminAuth = getAdminSessionFromRequest(req);
+  if (!adminAuth) {
+    return res.status(401).json({ valid: false, error: 'Unauthorized: Admin access required.' });
+  }
+  return res.json({
+    valid: true,
+    role: adminAuth.session.role,
+    email: adminAuth.session.email,
+    token: adminAuth.token
+  });
 });
 
 // Admin Dashboard stats - explicitly displays total master product count!
@@ -2571,8 +2903,8 @@ app.post('/api/paystack/verify', async (req, res) => {
 // -------------------------------------------------------------
 // RFQ / QUOTES API (Persisted to cPanel MySQL "Request_Quote" Table)
 // -------------------------------------------------------------
-// Database Health & Verification Endpoint
-app.get('/api/db-status', async (req, res) => {
+// Database Health & Verification Endpoint (Admin only)
+app.get('/api/db-status', requireAdmin, async (req, res) => {
   const config = getDbConfig();
   const pool = await getOrInitDbPool();
   if (!pool) {
@@ -2907,7 +3239,7 @@ app.post('/api/quotes', async (req, res) => {
 });
 
 // Update RFQ status (Admin only)
-app.patch('/api/quotes/:id/status', async (req, res) => {
+app.patch('/api/quotes/:id/status', requireAdmin, async (req, res) => {
   const { status } = req.body;
   const quote = quotesStore.find(q => q.quoteId === req.params.id || q.id === req.params.id || String(q.id) === String(req.params.id));
   if (!quote) {
@@ -2956,48 +3288,7 @@ app.delete('/api/quotes/:id', async (req, res) => {
   res.json({ success: true, remaining: quotesStore.length });
 });
 
-// cPanel MySQL Database connection test & diagnostics
-app.get('/api/db-status', async (req, res) => {
-  const host = process.env.DB_HOST || process.env.MYSQL_HOST || 'localhost';
-  const database = process.env.DB_NAME || process.env.MYSQL_DATABASE || '(not configured)';
-  const user = process.env.DB_USER || process.env.MYSQL_USER || '(not configured)';
-  const pool = await getOrInitDbPool();
-
-  if (pool && isDbConnected) {
-    try {
-      const [rows]: any = await (pool as any).query('SELECT COUNT(*) as count FROM `Request_Quote`');
-      const count = Array.isArray(rows) && rows[0]?.count !== undefined ? rows[0].count : 0;
-      return res.json({
-        connected: true,
-        configured: true,
-        table: 'Request_Quote',
-        columnsCount: 12,
-        host,
-        database,
-        user,
-        quotesCount: count,
-        message: 'Successfully connected to cPanel MySQL database. All RFQs are being submitted directly to the Request_Quote table!'
-      });
-    } catch (err: any) {
-      isDbConnected = false;
-    }
-  }
-
-  const isConfigured = Boolean(process.env.DB_USER && process.env.DB_NAME);
-  res.json({
-    connected: false,
-    configured: isConfigured,
-    table: 'Request_Quote',
-    columnsCount: 12,
-    host,
-    database,
-    user,
-    quotesCount: quotesStore.length,
-    message: isConfigured
-      ? `Database configured for ${user}@${host}/${database} targeting table Request_Quote. In cloud preview, local MySQL is not reachable; quotes are preserved in resilient memory and will automatically sync to Request_Quote when deployed to cPanel.`
-      : 'cPanel MySQL credentials are not set in .env. Add DB_HOST, DB_USER, DB_PASSWORD, DB_NAME to connect.'
-  });
-});
+// (Removed duplicate unauthenticated /api/db-status handler; covered by requireAdmin handler above)
 
 // ============================================================================
 // WHATSAPP QUICK HELP CHAT ENDPOINT (Hides phone number from client navigation URL)
@@ -3121,7 +3412,7 @@ app.post(['/api/contact', '/api/contact-inquiry'], async (req, res) => {
   }
 });
 
-app.get(['/api/contact', '/api/contact-inquiry'], async (req, res) => {
+app.get(['/api/contact', '/api/contact-inquiry'], requireAdmin, async (req, res) => {
   try {
     const pool = await getOrInitDbPool();
     if (pool) {
@@ -3267,6 +3558,11 @@ function resolveSiteBaseUrl(req: express.Request): string {
 }
 
 app.get('/sitemap.xml', (req, res) => {
+  const hostCtx = getHostContext(req);
+  if (hostCtx.isAdminSubdomain) {
+    return res.redirect(301, `https://${hostCtx.configuredStorefrontHost}/sitemap.xml`);
+  }
+
   const baseUrl = resolveSiteBaseUrl(req);
   const cacheKey = `${baseUrl}|${catalogVersion}`;
   const cached = sitemapCache.get(cacheKey);
@@ -3290,6 +3586,13 @@ app.get('/sitemap.xml', (req, res) => {
 });
 
 app.get('/robots.txt', (req, res) => {
+  const hostCtx = getHostContext(req);
+  if (hostCtx.isAdminSubdomain) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).send('User-agent: *\nDisallow: /\n');
+  }
+
   const baseUrl = resolveSiteBaseUrl(req);
   const txt = buildRobotsTxt(baseUrl);
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -3431,8 +3734,87 @@ async function startServer() {
     next();
   });
 
-  // Dedicated instant restart endpoint
-  app.get('/api/system/restart', (req, res) => {
+  // Enforce HTTPS, admin subdomain routing, legacy /admin redirects, and server-side dashboard gate
+  app.use((req, res, next) => {
+    const hostCtx = getHostContext(req);
+
+    // Force HTTPS on live custom domains (spineldistribution.com & admin.spineldistribution.com)
+    if ((hostCtx.isAdminSubdomain || hostCtx.isProductionStorefront) && !hostCtx.isPreviewOrLocal && !isHttpsRequest(req)) {
+      return res.redirect(301, `https://${hostCtx.rawHost}${req.originalUrl}`);
+    }
+
+    // Skip redirect rules for API, static asset, image, and Vite module requests
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/assets/') ||
+      req.path.startsWith('/Images/') ||
+      req.path.startsWith('/images/') ||
+      req.path.startsWith('/uploads/') ||
+      req.path.startsWith('/src/') ||
+      req.path.startsWith('/@') ||
+      req.path.startsWith('/node_modules/')
+    ) {
+      return next();
+    }
+
+    // 1. Main customer storefront domain: redirect legacy /admin URLs to dedicated admin subdomain
+    if (hostCtx.isProductionStorefront && !hostCtx.isAdminSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (req.path === '/admin' || req.path === '/admin/' || req.path === '/admin/login') {
+        return res.redirect(301, `https://${hostCtx.configuredAdminHost}/`);
+      }
+      if (req.path === '/admin/dashboard' || req.path === '/admin/dashboard/' || req.path === '/dashboard' || req.path === '/dashboard/') {
+        return res.redirect(301, `https://${hostCtx.configuredAdminHost}/dashboard`);
+      }
+      if (req.path.startsWith('/admin/')) {
+        const suffix = req.originalUrl.replace(/^\/admin/, '');
+        return res.redirect(301, `https://${hostCtx.configuredAdminHost}${suffix || '/'}`);
+      }
+    }
+
+    // 2. Dedicated Admin Subdomain (admin.spineldistribution.com / admin.*): enforce server-side session gate
+    if (hostCtx.isAdminSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (req.path === '/admin' || req.path === '/admin/' || req.path === '/login') {
+        return res.redirect(301, '/');
+      }
+
+      if (req.path === '/admin/dashboard' || req.path === '/admin/dashboard/') {
+        const adminAuth = getAdminSessionFromRequest(req);
+        if (!adminAuth) {
+          return res.redirect(302, '/');
+        }
+        return res.redirect(301, '/dashboard');
+      }
+
+      if (req.path === '/dashboard' || req.path.startsWith('/dashboard/')) {
+        const adminAuth = getAdminSessionFromRequest(req);
+        if (!adminAuth) {
+          return res.redirect(302, '/');
+        }
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      } else if (req.path === '/') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      } else if (!/\.[a-z0-9]+$/i.test(req.path) && req.path !== '/health') {
+        const adminAuth = getAdminSessionFromRequest(req);
+        return res.redirect(302, adminAuth ? '/dashboard' : '/');
+      }
+    }
+
+    // 3. Preview/Local dev fallback route protection for /admin/dashboard and /dashboard
+    if (!hostCtx.isAdminSubdomain && !hostCtx.isProductionStorefront && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (req.path === '/admin/dashboard' || req.path === '/dashboard') {
+        const adminAuth = getAdminSessionFromRequest(req);
+        if (!adminAuth) {
+          return res.redirect(302, '/admin');
+        }
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      }
+    }
+
+    next();
+  });
+
+  // Dedicated instant restart endpoint (Admin only)
+  app.get('/api/system/restart', requireAdmin, (req, res) => {
     try {
       const restartFile = path.join(process.cwd(), 'tmp', 'restart.txt');
       fs.mkdirSync(path.join(process.cwd(), 'tmp'), { recursive: true });
@@ -3523,7 +3905,7 @@ async function startServer() {
     const portNumber = parseInt(String(PORT), 10);
     app.listen(portNumber, () => {
       console.log(`[SPINEL DISTRIBUTION] Server running on port ${portNumber}`);
-      console.log(`[Admin Portal] Available at port ${portNumber}/admin`);
+      console.log(`[Admin Portal] Configured for subdomain admin.spineldistribution.com`);
       console.log(`[Exchange Rate] 1 USD = ₦${USD_TO_NGN_EXCHANGE_RATE}`);
     });
   }

@@ -42,9 +42,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const userToken = localStorage.getItem('spinel_user_token');
-      const adminToken = localStorage.getItem('spinel_admin_token');
-      const token = userToken || adminToken;
+      const token = localStorage.getItem('spinel_user_token');
       if (!token && !user) {
         setOrders([]);
         setLoading(false);
@@ -79,9 +77,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
     try {
       setActionLoading(orderId);
-      const userToken = localStorage.getItem('spinel_user_token');
-      const adminToken = localStorage.getItem('spinel_admin_token');
-      const token = userToken || adminToken;
+      const token = localStorage.getItem('spinel_user_token');
       const emailQuery = user?.email ? `?email=${encodeURIComponent(user.email)}` : '';
 
       const res = await fetch(`/api/orders/${orderId}${emailQuery}`, {
@@ -199,9 +195,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   const finalizePayment = async (orderId: string, reference: string, customerEmail?: string) => {
     try {
       setActionLoading(orderId);
-      const userToken = localStorage.getItem('spinel_user_token');
-      const adminToken = localStorage.getItem('spinel_admin_token');
-      const token = userToken || adminToken;
+      const token = localStorage.getItem('spinel_user_token');
 
       const res = await fetch(`/api/orders/${orderId}/pay`, {
         method: 'POST',

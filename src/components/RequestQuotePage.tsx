@@ -122,9 +122,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
       // If user is logged in, fetch strictly this user's quotes from backend
       if (user?.email) {
         try {
-          const userToken = localStorage.getItem('spinel_user_token');
-          const adminToken = localStorage.getItem('spinel_admin_token');
-          const token = userToken || adminToken;
+          const token = localStorage.getItem('spinel_user_token');
           const res = await fetch(`/api/quotes?email=${encodeURIComponent(user.email)}`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
           });
@@ -160,9 +158,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
     if (!confirmed) return;
 
     try {
-      const userToken = localStorage.getItem('spinel_user_token');
-      const adminToken = localStorage.getItem('spinel_admin_token');
-      const token = userToken || adminToken;
+      const token = localStorage.getItem('spinel_user_token');
       const emailQuery = user?.email ? `?email=${encodeURIComponent(user.email)}` : '';
       await fetch(`/api/quotes/${quoteId}${emailQuery}`, { 
         method: 'DELETE',

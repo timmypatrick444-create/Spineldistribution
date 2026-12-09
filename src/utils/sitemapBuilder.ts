@@ -159,6 +159,8 @@ export function buildRobotsTxt(baseUrl: string): string {
     '',
     'Disallow: /admin',
     'Disallow: /admin/',
+    'Disallow: /dashboard',
+    'Disallow: /dashboard/',
     'Disallow: /api/',
     'Disallow: /cart',
     'Disallow: /checkout',

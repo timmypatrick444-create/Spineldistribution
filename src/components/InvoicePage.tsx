@@ -108,7 +108,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
 
   const markOrderAsPaid = async (ref: string) => {
     try {
-      const token = localStorage.getItem('spinel_user_token') || localStorage.getItem('spinel_admin_token');
+      const token = localStorage.getItem('spinel_user_token');
       const res = await fetch(`/api/orders/${currentOrder.id}/pay`, {
         method: 'POST',
         headers: { 

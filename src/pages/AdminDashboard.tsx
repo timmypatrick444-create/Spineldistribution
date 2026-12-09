@@ -132,9 +132,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [emailErrorMsg, setEmailErrorMsg] = useState('');
   const [emailLogs, setEmailLogs] = useState<string[]>([]);
 
+  const adminFetch = async (url: string, init: RequestInit = {}): Promise<Response> => {
+    const headers = new Headers(init.headers || {});
+    headers.set('X-Requested-With', 'SpinelAdminPortal');
+    if (adminToken && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${adminToken}`);
+    }
+    const res = await fetch(url, {
+      ...init,
+      credentials: 'include',
+      headers
+    });
+    if (res.status === 401) {
+      await adminLogout();
+    }
+    return res;
+  };
+
   const fetchEmailConfig = async () => {
     try {
-      const res = await fetch('/api/system/email-config');
+      const res = await adminFetch('/api/system/email-config');
       if (res.ok) {
         const data = await res.json();
         setSmtpHost(data.smtpHost || '');
@@ -153,7 +170,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEmailLogs([]);
 
     try {
-      const res = await fetch('/api/system/email-config', {
+      const res = await adminFetch('/api/system/email-config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -200,7 +217,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEmailLogs([]);
 
     try {
-      const res = await fetch('/api/system/test-email', {
+      const res = await adminFetch('/api/system/test-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to: testRecipient })
@@ -251,7 +268,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsRestartingServer(true);
     setRestartMessage('');
     try {
-      const res = await fetch('/api/system/restart');
+      const res = await adminFetch('/api/system/restart');
       const data = await res.json();
       setRestartMessage(data.message || 'Restart signal sent. Passenger is booting the latest files...');
       setTimeout(() => fetchServerStatus(), 2000);
@@ -266,12 +283,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const fetchData = async () => {
     try {
       setLoading(true);
-      const token = adminToken || localStorage.getItem('spinel_admin_token') || '';
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const [prodRes, orderRes, quoteRes] = await Promise.all([
-        fetch('/api/products?limit=10000', { headers }),
-        fetch('/api/orders?admin=true', { headers }),
-        fetch('/api/quotes?admin=true', { headers })
+        adminFetch('/api/products?limit=10000'),
+        adminFetch('/api/orders?admin=true'),
+        adminFetch('/api/quotes?admin=true')
       ]);
 
       if (prodRes.ok) {
@@ -365,11 +380,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       for (let i = 0; i < parsed.length; i += chunkSize) {
         const chunk = parsed.slice(i, i + chunkSize);
-        const res = await fetch('/api/products/batch', {
+        const res = await adminFetch('/api/products/batch', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${adminToken}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({ products: chunk })
         });
@@ -427,11 +441,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         throw new Error('No valid products could be parsed from the provided text.');
       }
 
-      const res = await fetch('/api/products/batch', {
+      const res = await adminFetch('/api/products/batch', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${adminToken}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ products: parsed })
       });
@@ -470,11 +483,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Order Status Update
   const handleUpdateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
     try {
-      const res = await fetch(`/api/orders/${orderId}/status`, {
+      const res = await adminFetch(`/api/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${adminToken}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
       });
@@ -490,11 +502,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // RFQ Status Update
   const handleUpdateQuoteStatus = async (quoteId: string, newStatus: string) => {
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/status`, {
+      const res = await adminFetch(`/api/quotes/${quoteId}/status`, {
         method: 'PATCH',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${adminToken}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ status: newStatus })
       });
@@ -524,11 +535,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
 
     try {
-      await fetch(`/api/quotes/${quoteId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${adminToken}`
-        }
+      await adminFetch(`/api/quotes/${quoteId}`, {
+        method: 'DELETE'
       });
 
       setQuotes(prev => prev.filter(q => q.quoteId !== quoteId));
@@ -552,9 +560,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleDeleteProduct = async (productId: string) => {
     if (!window.confirm('Are you sure you want to delete this product from the master catalog?')) return;
     try {
-      const res = await fetch(`/api/products/${productId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${adminToken}` }
+      const res = await adminFetch(`/api/products/${productId}`, {
+        method: 'DELETE'
       });
       if (res.ok) {
         setProducts(prev => prev.filter(p => p.id !== productId));
@@ -569,9 +576,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleClearAllProducts = async () => {
     if (!window.confirm('Are you sure you want to completely clear ALL products from the catalog? This cannot be undone.')) return;
     try {
-      const res = await fetch('/api/products/clear', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${adminToken}` }
+      const res = await adminFetch('/api/products/clear', {
+        method: 'POST'
       });
       if (res.ok) {
         setProducts([]);
@@ -634,11 +640,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     setIsSavingProduct(true);
     try {
-      const res = await fetch(`/api/products/${editingProduct.id}`, {
+      const res = await adminFetch(`/api/products/${editingProduct.id}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${adminToken}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify(updatedPayload)
       });

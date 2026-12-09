@@ -34,6 +34,12 @@ import { UPLOADED_ENCLOSURE_PRODUCTS } from './data/uploadedEnclosureProducts';
 import { UPLOADED_FIBER_CABLE_PRODUCTS } from './data/uploadedFiberCables';
 import { CUSTOM_UPLOADED_PRODUCTS } from './data/customUploadedProducts';
 import { fetchWithRetry } from './utils/apiRetry';
+import {
+  isAdminSubdomainHost,
+  isMainProductionStorefrontHost,
+  getAdminSubdomainOrigin,
+  getStorefrontOrigin
+} from './utils/portalRouting';
 
 const INITIAL_SEEDED_PRODUCTS: Product[] = [
   ...CUSTOM_UPLOADED_PRODUCTS,
@@ -45,14 +51,37 @@ const INITIAL_SEEDED_PRODUCTS: Product[] = [
 ];
 
 function MainApp() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, adminAuthChecked } = useAuth();
+  const onAdminSubdomain = isAdminSubdomainHost();
+  const onMainStorefront = isMainProductionStorefrontHost();
+
+  // Redirect legacy /admin URLs on the main customer storefront to admin.spineldistribution.com
+  useEffect(() => {
+    if (typeof window === 'undefined' || !onMainStorefront) return;
+    const path = window.location.pathname;
+    if (path === '/admin' || path === '/admin/' || path === '/admin/login') {
+      window.location.replace(`${getAdminSubdomainOrigin()}/`);
+    } else if (path === '/admin/dashboard' || path === '/admin/dashboard/' || path === '/dashboard' || path === '/dashboard/') {
+      window.location.replace(`${getAdminSubdomainOrigin()}/dashboard`);
+    } else if (path.startsWith('/admin/')) {
+      const suffix = path.replace(/^\/admin/, '') + window.location.search;
+      window.location.replace(`${getAdminSubdomainOrigin()}${suffix || '/'}`);
+    }
+  }, [onMainStorefront]);
 
   // Navigation / View State with initial route detection
   const [currentView, setCurrentView] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
+      if (onAdminSubdomain) {
+        if (path === '/dashboard' || path === '/dashboard/' || path === '/admin/dashboard' || path === '/admin/dashboard/') {
+          return 'admin-dashboard';
+        }
+        return 'admin-login';
+      }
       if (path.startsWith('/product/')) return 'product';
-      if (path === '/admin/dashboard' || path === '/admin') return 'admin-dashboard';
+      if (path === '/admin/dashboard' || path === '/dashboard') return 'admin-dashboard';
+      if (path === '/admin' || path === '/admin/') return 'admin-login';
       if (path === '/orders') return 'orders';
       if (path === '/cart') return 'cart';
       if (path === '/checkout') return 'checkout';
@@ -224,10 +253,43 @@ function MainApp() {
     };
   }, []);
 
-  // Sync with browser URL path (e.g. /product/:id, /orders, /cart, /admin)
+  // Sync with browser URL path and enforce admin portal vs storefront isolation
   useEffect(() => {
     const handleLocation = () => {
       const path = window.location.pathname;
+
+      if (onMainStorefront && (path.startsWith('/admin') || path === '/dashboard' || path === '/dashboard/')) {
+        const suffix = path === '/dashboard' || path === '/dashboard/' ? '/dashboard' : path.replace(/^\/admin/, '') || '/';
+        window.location.replace(`${getAdminSubdomainOrigin()}${suffix}`);
+        return;
+      }
+
+      if (onAdminSubdomain) {
+        const wantsDashboard =
+          path === '/dashboard' ||
+          path === '/dashboard/' ||
+          path === '/admin/dashboard' ||
+          path === '/admin/dashboard/';
+
+        if (!adminAuthChecked) {
+          setCurrentView(wantsDashboard ? 'admin-dashboard' : 'admin-login');
+          return;
+        }
+
+        if (isAdmin) {
+          setCurrentView('admin-dashboard');
+          if (path !== '/dashboard') {
+            window.history.replaceState({}, '', '/dashboard');
+          }
+        } else {
+          setCurrentView('admin-login');
+          if (path !== '/') {
+            window.history.replaceState({}, '', '/');
+          }
+        }
+        return;
+      }
+
       if (path.startsWith('/product/')) {
         const prodId = decodeURIComponent(path.replace('/product/', '')).trim();
         if (prodId) {
@@ -238,8 +300,22 @@ function MainApp() {
           }
         }
         setCurrentView('product');
-      } else if (path === '/admin/dashboard' || path === '/admin') {
-        setCurrentView(isAdmin ? 'admin-dashboard' : 'admin-login');
+      } else if (path === '/admin/dashboard' || path === '/dashboard') {
+        if (!adminAuthChecked) {
+          setCurrentView('admin-dashboard');
+        } else if (isAdmin) {
+          setCurrentView('admin-dashboard');
+        } else {
+          setCurrentView('admin-login');
+          window.history.replaceState({}, '', '/admin');
+        }
+      } else if (path === '/admin' || path === '/admin/') {
+        if (adminAuthChecked && isAdmin) {
+          setCurrentView('admin-dashboard');
+          window.history.replaceState({}, '', '/admin/dashboard');
+        } else {
+          setCurrentView('admin-login');
+        }
       } else if (path === '/orders') {
         setCurrentView('orders');
       } else if (path === '/cart') {
@@ -278,7 +354,7 @@ function MainApp() {
     handleLocation();
     window.addEventListener('popstate', handleLocation);
     return () => window.removeEventListener('popstate', handleLocation);
-  }, [products, isAdmin]);
+  }, [products, isAdmin, adminAuthChecked, onAdminSubdomain, onMainStorefront]);
 
   // Dynamic SEO document title & meta description per route/category/product
   useEffect(() => {
@@ -303,6 +379,10 @@ function MainApp() {
       pageTitle = 'Terms of Use | SPINEL DISTRIBUTION';
     } else if (currentView === 'privacy-policy') {
       pageTitle = 'Privacy Policy | SPINEL DISTRIBUTION';
+    } else if (currentView === 'admin-login') {
+      pageTitle = 'Admin Portal Sign In | SPINEL DISTRIBUTION';
+    } else if (currentView === 'admin-dashboard') {
+      pageTitle = 'Admin Control Center | SPINEL DISTRIBUTION';
     }
 
     document.title = pageTitle;
@@ -323,12 +403,22 @@ function MainApp() {
       return;
     }
 
+    if (onMainStorefront && (view === 'admin-login' || view === 'admin-dashboard')) {
+      window.location.href = `${getAdminSubdomainOrigin()}${view === 'admin-dashboard' ? '/dashboard' : '/'}`;
+      return;
+    }
+
+    if (onAdminSubdomain && view === 'home') {
+      window.location.href = getStorefrontOrigin();
+      return;
+    }
+
     setCurrentView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     let targetPath = '/';
-    if (view === 'admin-login') targetPath = '/admin';
-    else if (view === 'admin-dashboard') targetPath = '/admin/dashboard';
+    if (view === 'admin-login') targetPath = onAdminSubdomain ? '/' : '/admin';
+    else if (view === 'admin-dashboard') targetPath = onAdminSubdomain ? '/dashboard' : '/admin/dashboard';
     else if (view === 'cart') targetPath = '/cart';
     else if (view === 'checkout') targetPath = '/checkout';
     else if (view === 'invoice') targetPath = '/invoice';
@@ -449,7 +539,8 @@ function MainApp() {
   };
 
   const isAdminView = currentView === 'admin-dashboard';
-  const isAuthView = currentView === 'login' || currentView === 'signup' || currentView === 'otp-verify' || currentView === 'reset-password';
+  const isAdminPortalView = onAdminSubdomain || currentView === 'admin-dashboard' || currentView === 'admin-login';
+  const isAuthView = currentView === 'login' || currentView === 'signup' || currentView === 'otp-verify' || currentView === 'reset-password' || isAdminPortalView;
 
   return (
     <div className={`min-h-screen flex flex-col ${isAdminView ? 'bg-[#0f172a]' : isAuthView ? 'bg-[#f3f4f6]' : 'bg-[#eaeded]'} text-[#0F1111] font-sans antialiased w-full max-w-full overflow-x-clip`}>
@@ -459,7 +550,7 @@ function MainApp() {
       >
         Skip to main content
       </a>
-      {/* 1. Main Header - Hidden on standalone login & signup pages */}
+      {/* 1. Main Header - Hidden on standalone login, signup, and admin portal views */}
       {!isAuthView && (
         <Header
           onOpenDrawer={() => setIsDrawerOpen(true)}
@@ -681,7 +772,11 @@ function MainApp() {
             )}
 
             {currentView === 'admin-dashboard' && (
-              !isAdmin ? (
+              !adminAuthChecked ? (
+                <div role="status" aria-live="polite" className="min-h-screen bg-[#0f172a] flex items-center justify-center p-8 text-sm font-medium text-slate-300">
+                  <span>Verifying administrator session…</span>
+                </div>
+              ) : !isAdmin ? (
                 <AdminLogin
                   onSuccess={() => navigateTo('admin-dashboard')}
                   onNavigateHome={() => navigateTo('home')}

@@ -4,6 +4,9 @@ import { UserProfile } from '../types';
 interface AuthContextType {
   user: UserProfile | null;
   isAdmin: boolean;
+  adminAuthChecked: boolean;
+  adminEmail: string | null;
+  adminSetupRequired: boolean;
   adminToken: string | null;
   customerLogin: (email: string, password: string) => Promise<{ success: boolean; error?: string; pendingVerification?: boolean; email?: string }>;
   customerRegisterInitiate: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string; devOtp?: string; message?: string }>;
@@ -13,8 +16,9 @@ interface AuthContextType {
   verifyPasswordResetOtp: (email: string, otp: string) => Promise<{ success: boolean; error?: string; resetToken?: string; message?: string }>;
   completePasswordReset: (email: string, otp: string, newPassword: string, resetToken?: string) => Promise<{ success: boolean; error?: string; message?: string }>;
   customerLogout: () => void;
-  adminLogin: (technicalEmail: string, accessKey: string) => Promise<{ success: boolean; error?: string }>;
-  adminLogout: () => void;
+  adminLogin: (technicalEmail: string, accessKey: string) => Promise<{ success: boolean; error?: string; setupRequired?: boolean }>;
+  adminBootstrap: (technicalEmail: string, accessKey: string) => Promise<{ success: boolean; error?: string }>;
+  adminLogout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -29,30 +33,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  const [adminToken, setAdminToken] = useState<string | null>(() => {
-    return localStorage.getItem('spinel_admin_token') || null;
-  });
+  // Admin session tokens remain strictly in React memory (never persisted in localStorage)
+  // and are backed across reloads by the server's HttpOnly cookie.
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [adminAuthChecked, setAdminAuthChecked] = useState<boolean>(false);
+  const [adminSetupRequired, setAdminSetupRequired] = useState<boolean>(false);
 
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem('spinel_admin_token'));
-  });
-
-  // Check admin token validity on mount
+  // Verify existing server-side HttpOnly admin session cookie on mount
   useEffect(() => {
-    if (adminToken) {
-      fetch('/api/admin/verify', {
-        headers: { Authorization: `Bearer ${adminToken}` }
-      })
-        .then(res => {
-          if (!res.ok) {
-            adminLogout();
-          } else {
-            setIsAdmin(true);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [adminToken]);
+    let cancelled = false;
+    try {
+      localStorage.removeItem('spinel_admin_token');
+    } catch {}
+
+    const verifySession = async () => {
+      try {
+        const res = await fetch('/api/admin/verify', {
+          credentials: 'include',
+          headers: { 'X-Requested-With': 'SpinelAdminPortal' }
+        });
+        if (!cancelled && res.ok) {
+          const data = await res.json();
+          setIsAdmin(true);
+          setAdminEmail(data?.email || null);
+          setAdminToken(data?.token || null);
+          setAdminSetupRequired(false);
+          return;
+        }
+
+        if (!cancelled) {
+          setIsAdmin(false);
+          setAdminEmail(null);
+          setAdminToken(null);
+          try {
+            const statusRes = await fetch('/api/admin/status', {
+              credentials: 'include'
+            });
+            if (!cancelled && statusRes.ok) {
+              const statusData = await statusRes.json();
+              setAdminSetupRequired(Boolean(statusData?.setupRequired));
+            }
+          } catch {}
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAdmin(false);
+          setAdminToken(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setAdminAuthChecked(true);
+        }
+      }
+    };
+
+    verifySession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const customerLogin = async (email: string, password: string): Promise<{ success: boolean; error?: string; pendingVerification?: boolean; email?: string }> => {
     try {
@@ -306,22 +347,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('spinel_user_token');
   };
 
-  const adminLogin = async (technicalEmail: string, accessKey: string): Promise<{ success: boolean; error?: string }> => {
+  const adminLogin = async (
+    technicalEmail: string,
+    accessKey: string
+  ): Promise<{ success: boolean; error?: string; setupRequired?: boolean }> => {
     try {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'SpinelAdminPortal'
+        },
         body: JSON.stringify({ technicalEmail, accessKey })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403 && data?.setupRequired) {
+        setAdminSetupRequired(true);
+        return { success: false, error: data.error, setupRequired: true };
+      }
+
       if (!res.ok || !data.success) {
         return { success: false, error: data.error || 'Authentication failed' };
       }
 
-      setAdminToken(data.token);
+      setAdminToken(data.token || null);
+      setAdminEmail(data.email || technicalEmail.trim().toLowerCase());
       setIsAdmin(true);
-      localStorage.setItem('spinel_admin_token', data.token);
+      setAdminSetupRequired(false);
+      setAdminAuthChecked(true);
+      try {
+        localStorage.removeItem('spinel_admin_token');
+      } catch {}
 
       return { success: true };
     } catch (err: any) {
@@ -329,10 +387,60 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const adminLogout = () => {
+  const adminBootstrap = async (
+    technicalEmail: string,
+    accessKey: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const res = await fetch('/api/admin/bootstrap', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'SpinelAdminPortal'
+        },
+        body: JSON.stringify({ technicalEmail, accessKey })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Failed to configure administrator credentials.' };
+      }
+
+      setAdminToken(data.token || null);
+      setAdminEmail(data.email || technicalEmail.trim().toLowerCase());
+      setIsAdmin(true);
+      setAdminSetupRequired(false);
+      setAdminAuthChecked(true);
+      try {
+        localStorage.removeItem('spinel_admin_token');
+      } catch {}
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Server connection error configuring admin credentials' };
+    }
+  };
+
+  const adminLogout = async () => {
+    const token = adminToken;
     setAdminToken(null);
+    setAdminEmail(null);
     setIsAdmin(false);
-    localStorage.removeItem('spinel_admin_token');
+    try {
+      localStorage.removeItem('spinel_admin_token');
+    } catch {}
+
+    try {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-Requested-With': 'SpinelAdminPortal',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+    } catch {}
   };
 
   return (
@@ -340,6 +448,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         isAdmin,
+        adminAuthChecked,
+        adminEmail,
+        adminSetupRequired,
         adminToken,
         customerLogin,
         customerRegisterInitiate,
@@ -350,6 +461,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         completePasswordReset,
         customerLogout,
         adminLogin,
+        adminBootstrap,
         adminLogout
       }}
     >

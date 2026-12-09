@@ -82,9 +82,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         category: item.product.category
       }));
 
-      const userToken = localStorage.getItem('spinel_user_token');
-      const adminToken = localStorage.getItem('spinel_admin_token');
-      const token = userToken || adminToken;
+      const token = localStorage.getItem('spinel_user_token');
 
       const res = await fetch('/api/orders', {
         method: 'POST',
