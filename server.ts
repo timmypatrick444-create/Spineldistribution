@@ -149,8 +149,6 @@ const getConfiguredAdminEmail = () =>
   (process.env.ADMIN_TECHNICAL_EMAIL || '').replace(/^["']|["']$/g, '').trim().toLowerCase();
 const getConfiguredAdminAccessKey = () =>
   (process.env.ADMIN_ACCESS_KEY || '').replace(/^["']|["']$/g, '').trim();
-const getConfiguredAdminAccessKeyHash = () =>
-  (process.env.ADMIN_ACCESS_KEY_HASH || '').replace(/^["']|["']$/g, '').trim();
 
 const USD_TO_NGN_EXCHANGE_RATE = parseFloat(process.env.USD_TO_NGN_EXCHANGE_RATE || '1580');
 const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_spinel_sample_distribution';
@@ -1203,15 +1201,6 @@ interface AdminSession {
 }
 const activeAdminSessions = new Map<string, AdminSession>();
 
-// Optional in-memory claimed admin hash ONLY when server env credentials are unset
-let claimedAdminAccount: {
-  email: string;
-  passwordHash: string;
-  role: 'admin';
-  active: boolean;
-  createdAt: string;
-} | null = null;
-
 // Brute-force protection for /api/admin/login
 const adminLoginAttempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -1225,14 +1214,7 @@ function timingSafeStringMatch(a: string, b: string): boolean {
 }
 
 function isEnvAdminConfigured(): boolean {
-  return Boolean(
-    getConfiguredAdminEmail() &&
-    (getConfiguredAdminAccessKey() || getConfiguredAdminAccessKeyHash())
-  );
-}
-
-function isAdminBootstrapAvailable(): boolean {
-  return !isEnvAdminConfigured() && !claimedAdminAccount;
+  return Boolean(getConfiguredAdminEmail() && getConfiguredAdminAccessKey());
 }
 
 function parseCookies(req: express.Request): Record<string, string> {
@@ -2331,68 +2313,8 @@ app.all('/api/system/test-email', requireAdmin, async (req, res) => {
 // ADMIN AUTHENTICATION & MANAGEMENT (Isolated Admin Portal)
 // -------------------------------------------------------------
 
-// Admin setup status check (never leaks emails, keys, or hashes)
-app.get('/api/admin/status', (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.json({
-    setupRequired: isAdminBootstrapAvailable()
-  });
-});
-
-// One-time first-run admin claim/bootstrap (permanently disabled once configured via env or claimed)
-app.post('/api/admin/bootstrap', async (req, res) => {
-  if (!isAdminBootstrapAvailable()) {
-    return res.status(403).json({
-      error: 'Administrator credentials are already configured.'
-    });
-  }
-
-  const { technicalEmail, accessKey } = req.body || {};
-  const cleanEmail = typeof technicalEmail === 'string' ? technicalEmail.trim().toLowerCase() : '';
-  const cleanKey = typeof accessKey === 'string' ? accessKey.trim() : '';
-
-  if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-    return res.status(400).json({ error: 'Please enter a valid Technical Email ID.' });
-  }
-
-  if (!cleanKey || cleanKey.length < 8) {
-    return res.status(400).json({ error: 'Access Key must be at least 8 characters long.' });
-  }
-
-  try {
-    const passwordHash = await bcrypt.hash(cleanKey, 12);
-    claimedAdminAccount = {
-      email: cleanEmail,
-      passwordHash,
-      role: 'admin',
-      active: true,
-      createdAt: new Date().toISOString()
-    };
-
-    const token = crypto.randomBytes(32).toString('hex');
-    activeAdminSessions.set(token, {
-      email: cleanEmail,
-      role: 'admin',
-      active: true,
-      createdAt: Date.now(),
-      expiresAt: Date.now() + ADMIN_SESSION_TTL_MS
-    });
-
-    setAdminSessionCookie(req, res, token);
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(201).json({
-      success: true,
-      token,
-      email: cleanEmail,
-      role: 'admin'
-    });
-  } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to initialize administrator account.' });
-  }
-});
-
 // Admin login with Technical Email ID and Access Key
-app.post('/api/admin/login', async (req, res) => {
+app.post('/api/admin/login', (req, res) => {
   const clientIp = String(req.ip || req.socket.remoteAddress || 'unknown');
   const now = Date.now();
   const attemptRecord = adminLoginAttempts.get(clientIp);
@@ -2407,46 +2329,21 @@ app.post('/api/admin/login', async (req, res) => {
     return res.status(400).json({ error: 'Both Technical Email ID and Access Key are required.' });
   }
 
-  const inputEmail = technicalEmail.trim().toLowerCase();
-  const inputKey = accessKey.trim();
-
-  if (isAdminBootstrapAvailable()) {
-    return res.status(403).json({
-      error: 'Administrator credentials have not been configured on this server yet.',
-      setupRequired: true
+  if (!isEnvAdminConfigured()) {
+    return res.status(503).json({
+      error: 'Administrator authentication environment variables are not configured on the server.'
     });
   }
 
-  let authorized = false;
+  const inputEmail = technicalEmail.trim().toLowerCase();
+  const inputKey = accessKey.trim();
 
-  if (isEnvAdminConfigured()) {
-    const expectedEmail = getConfiguredAdminEmail();
-    const expectedKey = getConfiguredAdminAccessKey();
-    const expectedHash = getConfiguredAdminAccessKeyHash();
+  const expectedEmail = getConfiguredAdminEmail();
+  const expectedKey = getConfiguredAdminAccessKey();
 
-    const emailMatches = timingSafeStringMatch(inputEmail, expectedEmail);
-    let keyMatches = false;
-    if (expectedHash) {
-      try {
-        keyMatches = await bcrypt.compare(inputKey, expectedHash);
-      } catch {
-        keyMatches = false;
-      }
-    } else if (expectedKey) {
-      keyMatches = timingSafeStringMatch(inputKey, expectedKey);
-    }
-
-    authorized = emailMatches && keyMatches;
-  } else if (claimedAdminAccount && claimedAdminAccount.active) {
-    const emailMatches = timingSafeStringMatch(inputEmail, claimedAdminAccount.email);
-    let keyMatches = false;
-    try {
-      keyMatches = await bcrypt.compare(inputKey, claimedAdminAccount.passwordHash);
-    } catch {
-      keyMatches = false;
-    }
-    authorized = emailMatches && keyMatches;
-  }
+  const authorized =
+    timingSafeStringMatch(inputEmail, expectedEmail) &&
+    timingSafeStringMatch(inputKey, expectedKey);
 
   if (authorized) {
     adminLoginAttempts.delete(clientIp);

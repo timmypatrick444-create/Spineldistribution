@@ -9,10 +9,9 @@ interface AdminLoginProps {
 }
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
-  const { adminLogin, adminBootstrap, adminSetupRequired } = useAuth();
+  const { adminLogin } = useAuth();
   const [technicalEmail, setTechnicalEmail] = useState('');
   const [accessKey, setAccessKey] = useState('');
-  const [confirmAccessKey, setConfirmAccessKey] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,23 +26,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
       return;
     }
 
-    if (adminSetupRequired) {
-      if (accessKey.trim().length < 8) {
-        setError('Access Key must be at least 8 characters long.');
-        return;
-      }
-      if (accessKey !== confirmAccessKey) {
-        setError('Access Key confirmation does not match.');
-        return;
-      }
-    }
-
     try {
       setLoading(true);
-      const result = adminSetupRequired
-        ? await adminBootstrap(technicalEmail.trim(), accessKey)
-        : await adminLogin(technicalEmail.trim(), accessKey);
-
+      const result = await adminLogin(technicalEmail.trim(), accessKey);
       if (result.success) {
         onSuccess();
       } else {
@@ -78,13 +63,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
             <Shield size={28} />
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
-            {adminSetupRequired ? 'Initialize Admin Portal' : 'Admin Sign In'}
+            Admin Sign In
           </h1>
-          {adminSetupRequired && (
-            <p className="text-xs text-gray-500">
-              Register the primary Technical Email ID and Access Key for this server.
-            </p>
-          )}
         </div>
 
         {/* Error Alert */}
@@ -124,7 +104,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
               <input
                 id="admin-access-key"
                 type="password"
-                autoComplete={adminSetupRequired ? 'new-password' : 'current-password'}
+                autoComplete="current-password"
                 placeholder="Enter authorized access key"
                 value={accessKey}
                 onChange={(e) => setAccessKey(e.target.value)}
@@ -135,40 +115,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
             </div>
           </div>
 
-          {adminSetupRequired && (
-            <div>
-              <label htmlFor="admin-confirm-access-key" className="block font-semibold text-gray-700 mb-1.5">
-                Confirm Access Key
-              </label>
-              <div className="relative">
-                <input
-                  id="admin-confirm-access-key"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Re-enter authorized access key"
-                  value={confirmAccessKey}
-                  onChange={(e) => setConfirmAccessKey(e.target.value)}
-                  className="w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-9 pr-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#e77600] focus:ring-1 focus:ring-[#e77600]"
-                  required
-                />
-                <KeyRound size={16} className="absolute left-3 top-3 text-gray-400" />
-              </div>
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={loading}
             className="w-full bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] disabled:opacity-60 text-gray-900 font-bold py-2.5 px-4 rounded-lg shadow-xs transition-all cursor-pointer text-xs flex items-center justify-center gap-2 border border-[#fcd200] mt-2"
           >
             <Shield size={15} />
-            <span>
-              {loading
-                ? 'Verifying Credentials...'
-                : adminSetupRequired
-                ? 'Save Credentials & Sign In'
-                : 'Sign In to Dashboard'}
-            </span>
+            <span>{loading ? 'Verifying Credentials...' : 'Sign In to Dashboard'}</span>
           </button>
         </form>
 
