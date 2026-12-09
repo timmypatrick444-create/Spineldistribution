@@ -207,8 +207,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // SUCCESS SCREEN
   if (createdOrder) {
     return (
-      <div className="max-w-4xl mx-auto px-[20px] py-12 text-center font-sans">
-        <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-md space-y-6">
+      <div className="max-w-4xl mx-auto px-3 sm:px-[20px] py-8 sm:py-12 text-center font-sans">
+        <div className="bg-white p-5 sm:p-8 rounded-lg border border-gray-200 shadow-md space-y-6">
           <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={36} />
           </div>
@@ -226,19 +226,19 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </div>
 
           <div className="bg-gray-50 border border-gray-200 rounded p-4 text-xs text-left max-w-md mx-auto space-y-2">
-            <div className="flex justify-between">
+            <div className="flex justify-between flex-wrap gap-2">
               <span className="text-gray-500">Order Number:</span>
               <span className="font-bold text-gray-900">{createdOrder.orderNumber}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between flex-wrap gap-2">
               <span className="text-gray-500">Payment Reference:</span>
-              <span className="font-mono text-gray-900">{createdOrder.paymentReference}</span>
+              <span className="font-mono text-gray-900 break-all text-right">{createdOrder.paymentReference}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between flex-wrap gap-2">
               <span className="text-gray-500">Total Paid (USD):</span>
               <span className="font-bold text-gray-900">${createdOrder.totalUSD.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between flex-wrap gap-2">
               <span className="text-gray-500">Total Paid (NGN):</span>
               <span className="font-bold text-gray-900">₦{createdOrder.totalNGN.toLocaleString()}</span>
             </div>
@@ -276,20 +276,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   }
 
   return (
-    <div className="w-full px-[20px] py-8 font-sans">
+    <div className="w-full px-3 sm:px-[20px] py-5 sm:py-8 font-sans">
       <button
         onClick={onBackToCart}
-        className="flex items-center gap-1.5 text-xs text-blue-700 hover:underline mb-6 font-medium"
+        className="flex items-center gap-1.5 text-xs text-blue-700 hover:underline mb-5 sm:mb-6 font-medium cursor-pointer"
       >
         <ArrowLeft size={14} /> Back to Shopping Cart
       </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         
         {/* Left: Shipping & Billing Form (Col 1-8) */}
-        <div className="lg:col-span-8 bg-white p-6 rounded border border-gray-200 shadow-sm space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-200">
-            <h1 className="text-xl font-bold text-gray-900">
+        <div className="lg:col-span-8 bg-white p-4 sm:p-6 rounded border border-gray-200 shadow-sm space-y-6">
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-4 border-b border-gray-200">
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900">
               1. Delivery &amp; Enterprise Shipping Address
             </h1>
             <span className="text-xs text-gray-500">Step 1 of 2</span>

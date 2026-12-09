@@ -76,13 +76,13 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onNavigate, o
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="flex items-center gap-3 cursor-pointer group focus:outline-none"
+          className="flex items-center gap-3 cursor-pointer focus:outline-none"
           title="Return to Spinel Distribution Home"
         >
           <img 
             src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
             alt="SPINEL DISTRIBUTION"
-            className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-8 sm:h-9 w-auto object-contain"
             referrerPolicy="no-referrer"
             onError={(e) => {
               (e.target as HTMLImageElement).src = 'https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png';
@@ -92,8 +92,8 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onNavigate, o
       </header>
 
       {/* Main Registration Card Container */}
-      <main className="w-full max-w-[480px] mx-auto px-4 py-2 flex-1 flex flex-col justify-center">
-        <div className="bg-white border border-gray-300 rounded-xl p-6 sm:p-8 shadow-sm">
+      <main className="w-full max-w-[480px] mx-auto px-3 sm:px-4 py-2 flex-1 flex flex-col justify-center">
+        <div className="bg-white border border-gray-300 rounded-xl p-5 sm:p-8 shadow-sm">
           
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -286,7 +286,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onNavigate, o
 
       {/* Standalone Minimal Footer */}
       <footer className="w-full py-6 px-4 text-center border-t border-gray-200 bg-white/70 mt-8">
-        <div className="flex flex-wrap justify-center gap-6 text-xs text-gray-600 mb-2">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2.5 sm:gap-6 text-xs text-gray-600 mb-2">
           <button type="button" onClick={() => onNavigate('terms-of-use')} className="hover:text-blue-700 hover:underline cursor-pointer">
             Terms of Use
           </button>

@@ -23,12 +23,12 @@ export const TermsOfUsePage: React.FC<TermsOfUsePageProps> = ({ onNavigate }) =>
       </div>
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-12 sm:py-16">
+      <div className="bg-gradient-to-r from-[#131921] via-[#1f2937] to-[#232f3e] text-white py-10 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-400 text-xs sm:text-sm font-semibold mb-3 border border-white/10">
-            <Scale className="w-4 h-4" /> Commercial &amp; Procurement Terms
+            <Scale className="w-4 h-4 shrink-0" /> Commercial &amp; Procurement Terms
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
             Terms of Use &amp; Commercial Conditions
           </h1>
           <p className="mt-4 text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
@@ -38,12 +38,12 @@ export const TermsOfUsePage: React.FC<TermsOfUsePageProps> = ({ onNavigate }) =>
       </div>
 
       {/* Main Body */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <div className="bg-white p-6 sm:p-12 rounded-xl border border-gray-200 shadow-sm space-y-8 text-sm leading-relaxed text-gray-700">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-6">
+        <div className="bg-white p-5 sm:p-12 rounded-xl border border-gray-200 shadow-sm space-y-7 sm:space-y-8 text-sm leading-relaxed text-gray-700">
           
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" /> 1. Acceptance of Terms &amp; Scope
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 flex items-start sm:items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600 shrink-0 mt-0.5 sm:mt-0" /> <span>1. Acceptance of Terms &amp; Scope</span>
             </h2>
             <p>
               By accessing, browsing, registering for an account, generating quotations, or issuing purchase orders through the Spinel Distribution digital platform (the &quot;Platform&quot;), you (&quot;Purchaser&quot;, &quot;Client&quot;, or &quot;User&quot;) agree to be bound by these Terms of Use and all incorporated policies. If you represent an enterprise or institutional entity, you warrant that you are legally authorized to bind said organization to these provisions.
@@ -51,8 +51,8 @@ export const TermsOfUsePage: React.FC<TermsOfUsePageProps> = ({ onNavigate }) =>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" /> 2. Commercial B2B Quotations &amp; Invoicing
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 flex items-start sm:items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" /> <span>2. Commercial B2B Quotations &amp; Invoicing</span>
             </h2>
             <p className="mb-2">
               Spinel Distribution Ltd operates primarily as an authorized business-to-business (B2B) ICT and engineering distributor. All quotes, proforma invoices, and price schedules generated online or provided by authorized sales representatives are subject to the following conditions:
@@ -65,8 +65,8 @@ export const TermsOfUsePage: React.FC<TermsOfUsePageProps> = ({ onNavigate }) =>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-600" /> 3. Hazardous Environment &amp; Ex-Equipment Certification Disclaimer
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 flex items-start sm:items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5 sm:mt-0" /> <span>3. Hazardous Environment &amp; Ex-Equipment Certification Disclaimer</span>
             </h2>
             <p className="mb-2">
               Spinel Distribution supplies genuine, factory-certified hardware designed for classified industrial environments (including ATEX, IECEx, and NEC Class/Division zones).
@@ -124,13 +124,13 @@ export const TermsOfUsePage: React.FC<TermsOfUsePageProps> = ({ onNavigate }) =>
             </p>
           </section>
 
-          <div className="pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-gray-500">
-              Questions regarding these terms? Contact our legal &amp; compliance desk at <a href="mailto:compliance@spineldistribution.com" className="text-blue-600 hover:underline">compliance@spineldistribution.com</a>.
+          <div className="pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <p className="text-xs text-gray-500 break-words">
+              Questions regarding these terms? Contact our legal &amp; compliance desk at <a href="mailto:compliance@spineldistribution.com" className="text-blue-600 hover:underline break-all">compliance@spineldistribution.com</a>.
             </p>
             <button
               onClick={() => onNavigate('contact')}
-              className="px-5 py-2.5 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="w-full sm:w-auto justify-center px-5 py-2.5 bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               Contact Legal Desk <ArrowRight className="w-3.5 h-3.5" />
             </button>

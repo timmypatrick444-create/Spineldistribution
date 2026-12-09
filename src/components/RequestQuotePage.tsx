@@ -294,10 +294,10 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
   };
 
   return (
-    <div className="w-full px-[20px] py-8 font-sans">
+    <div className="w-full px-3 sm:px-[20px] py-5 sm:py-8 font-sans">
       
       {/* Breadcrumb / Back Navigation */}
-      <div className="flex items-center justify-between gap-3 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -321,13 +321,13 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
 
       {/* Confirmation View */}
       {submittedQuote ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-300 p-6 sm:p-8 space-y-6">
-          <div className="flex items-start gap-4 border-b border-gray-200 pb-5">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-300 p-4 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row items-start gap-4 border-b border-gray-200 pb-5">
             <div className="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center shrink-0">
               <CheckCircle2 size={30} />
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded">
                   RFQ Received Successfully
                 </span>
@@ -401,7 +401,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
             </div>
             <div>
               <span className="text-gray-500 block text-[11px] font-semibold uppercase tracking-wider">Business Email:</span>
-              <div className="font-bold text-gray-900 text-sm mt-0.5">{submittedQuote.email}</div>
+              <div className="font-bold text-gray-900 text-sm mt-0.5 break-all">{submittedQuote.email}</div>
             </div>
             <div>
               <span className="text-gray-500 block text-[11px] font-semibold uppercase tracking-wider">Phone / WhatsApp:</span>
@@ -609,7 +609,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
           {/* Quote Details Modal */}
           {selectedViewQuote && (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 p-6 space-y-5 animate-in fade-in duration-200">
+              <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 p-4 sm:p-6 space-y-4 sm:space-y-5 animate-in fade-in duration-200">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-gray-900 text-base">{selectedViewQuote.quoteId}</span>
@@ -654,51 +654,51 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
                 </div>
 
                 {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-3 text-xs bg-white p-3 border border-gray-100 rounded-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3 border border-gray-100 rounded-lg">
                   <div>
                     <span className="text-gray-400 block font-semibold uppercase text-[10px]">Company:</span>
-                    <span className="font-bold text-gray-800">{selectedViewQuote.companyName}</span>
+                    <span className="font-bold text-gray-800 break-words">{selectedViewQuote.companyName}</span>
                   </div>
                   <div>
                     <span className="text-gray-400 block font-semibold uppercase text-[10px]">Contact Person:</span>
-                    <span className="font-bold text-gray-800">{selectedViewQuote.contactName}</span>
+                    <span className="font-bold text-gray-800 break-words">{selectedViewQuote.contactName}</span>
                   </div>
                   <div>
                     <span className="text-gray-400 block font-semibold uppercase text-[10px]">Email:</span>
-                    <span className="font-bold text-gray-800">{selectedViewQuote.email}</span>
+                    <span className="font-bold text-gray-800 break-all">{selectedViewQuote.email}</span>
                   </div>
                   <div>
                     <span className="text-gray-400 block font-semibold uppercase text-[10px]">Phone:</span>
-                    <span className="font-bold text-gray-800">{selectedViewQuote.phone}</span>
+                    <span className="font-bold text-gray-800 break-words">{selectedViewQuote.phone}</span>
                   </div>
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <span className="text-gray-400 block font-semibold uppercase text-[10px]">Delivery Destination:</span>
-                    <span className="font-bold text-gray-800">{selectedViewQuote.location}</span>
+                    <span className="font-bold text-gray-800 break-words">{selectedViewQuote.location}</span>
                   </div>
                   {selectedViewQuote.notes && (
-                    <div className="col-span-2 pt-2 border-t border-gray-100">
+                    <div className="sm:col-span-2 pt-2 border-t border-gray-100">
                       <span className="text-gray-400 block font-semibold uppercase text-[10px]">Technical Notes / BOM:</span>
-                      <p className="text-gray-700 mt-1 whitespace-pre-wrap">{selectedViewQuote.notes}</p>
+                      <p className="text-gray-700 mt-1 whitespace-pre-wrap break-words">{selectedViewQuote.notes}</p>
                     </div>
                   )}
                 </div>
 
                 {/* Modal Actions */}
-                <div className="flex items-center justify-between pt-3 border-t border-gray-200">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={() => handleDeleteQuote(selectedViewQuote.quoteId)}
-                    className="px-3.5 py-2 text-red-600 hover:bg-red-50 font-semibold rounded-lg text-xs flex items-center gap-1.5 cursor-pointer border border-red-200"
+                    className="w-full sm:w-auto px-3.5 py-2 text-red-600 hover:bg-red-50 font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer border border-red-200"
                   >
                     <Trash2 size={14} />
                     <span>Delete Quote</span>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => downloadQuotationPDF(selectedViewQuote)}
-                      className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="flex-1 sm:flex-initial px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Download size={14} />
                       <span>Download RFQ PDF</span>
@@ -717,7 +717,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
           )}
 
           {/* The RFQ Form with Clean, Balanced Font Sizing */}
-          <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-8">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-6 sm:space-y-8">
             {formError && (
               <div className="bg-red-50 border-l-4 border-red-500 text-red-800 p-3.5 rounded-md text-xs sm:text-sm flex items-start gap-2 shadow-xs">
                 <div className="font-medium">{formError}</div>
@@ -872,7 +872,7 @@ export const RequestQuotePage: React.FC<RequestQuotePageProps> = ({
                       type="file"
                       accept="image/*"
                       onChange={handleImageUpload}
-                      className="text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 hover:file:bg-gray-200 cursor-pointer"
+                      className="w-full max-w-full overflow-hidden text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 hover:file:bg-gray-200 cursor-pointer"
                     />
                     {customImage && (
                       <div className="flex items-center gap-2">

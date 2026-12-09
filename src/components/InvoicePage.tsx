@@ -145,7 +145,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 sm:py-10 px-[20px] font-sans">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-10 px-3 sm:px-[20px] font-sans">
       <div className="max-w-5xl mx-auto space-y-6">
         
         {/* Top Control Bar (Hidden on print) */}
@@ -260,7 +260,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
         {/* ============================================================== */}
         <div 
           id="official-invoice-sheet" 
-          className="bg-white rounded-2xl border border-gray-200 shadow-md p-6 sm:p-10 space-y-8 text-gray-800 print:border-none print:shadow-none print:p-0"
+          className="bg-white rounded-2xl border border-gray-200 shadow-md p-4 sm:p-10 space-y-6 sm:space-y-8 text-gray-800 print:border-none print:shadow-none print:p-0"
         >
           
           {/* Header Brand Bar */}
@@ -314,7 +314,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
               </div>
               <div className="flex items-center gap-1.5 text-gray-600">
                 <Mail size={13} className="text-gray-400 shrink-0" />
-                <span>{currentOrder.customerEmail}</span>
+                <span className="break-all">{currentOrder.customerEmail}</span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-600">
                 <Phone size={13} className="text-gray-400 shrink-0" />
@@ -328,7 +328,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
                 Payment &amp; Logistics Details
               </span>
 
-              <div className="flex justify-between items-center py-1 border-b border-gray-200/60">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
                 <span className="text-gray-500">Payment Status:</span>
                 {isCompleted ? (
                   <span className="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full text-[11px] flex items-center gap-1">
@@ -341,28 +341,28 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
                 )}
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-gray-200/60">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
                 <span className="text-gray-500">Payment Gateway:</span>
                 <span className="font-semibold text-gray-900 capitalize">
                   {currentOrder.paymentMethod === 'paystack' ? 'Paystack Live Gateway' : currentOrder.paymentMethod}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-gray-200/60">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
                 <span className="text-gray-500">Transaction Ref:</span>
-                <span className="font-mono text-gray-800 text-[11px]">
+                <span className="font-mono text-gray-800 text-[11px] break-all">
                   {currentOrder.paymentReference || 'Unassigned (Pending)'}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b border-gray-200/60">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
                 <span className="text-gray-500">Shipping &amp; Handling:</span>
                 <span className="font-semibold text-emerald-700">
                   FREE (Enterprise Dispatch)
                 </span>
               </div>
 
-              <div className="flex justify-between items-center py-1">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1">
                 <span className="text-gray-500">Estimated Delivery:</span>
                 <span className="font-semibold text-gray-900">
                   {new Date(currentOrder.estimatedDelivery).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -378,7 +378,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
             </h3>
 
             <div className="overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-xs">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full min-w-[640px] text-left text-xs border-collapse">
                 <thead className="bg-gray-100 text-gray-700 font-bold border-b border-gray-200 uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3.5 px-4">Item &amp; Description</th>

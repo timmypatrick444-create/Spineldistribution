@@ -70,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
           </div>
 
           {/* Social Media Links */}
-          <div className="flex items-center gap-2.5 mt-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 mt-2 pt-1">
             {/* Facebook */}
             <a 
               href="https://www.facebook.com/spineldistribution"
@@ -254,7 +254,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
       {/* Bottom Legal bar with 20px gutter */}
       <div className="bg-[#131921] px-4 sm:px-6 lg:px-8 py-6 text-center text-xs sm:text-sm text-gray-300 border-t border-gray-800">
         <div className="max-w-7xl mx-auto">
-          <nav aria-label="Legal and Support Links" className="flex flex-wrap justify-center gap-6 mb-2.5">
+          <nav aria-label="Legal and Support Links" className="flex flex-wrap justify-center gap-x-5 gap-y-2.5 sm:gap-6 mb-2.5">
             <button type="button" onClick={() => { onNavigate('terms-of-use'); scrollToTop(); }} className="hover:underline cursor-pointer hover:text-white transition-colors">
               Terms of Use
             </button>

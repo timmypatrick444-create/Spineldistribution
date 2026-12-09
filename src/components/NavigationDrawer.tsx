@@ -50,7 +50,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       />
 
       {/* Drawer Content */}
-      <div className="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
+      <div className="relative w-[88vw] max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
         
         {/* Drawer Header (Navy) */}
         <div className="bg-[#232f3e] text-white px-6 py-4 flex items-center justify-between shrink-0">

@@ -87,10 +87,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     .slice(0, 8);
 
   return (
-    <div className="w-full px-[20px] py-6 font-sans">
+    <div className="w-full px-3 sm:px-[20px] py-4 sm:py-6 font-sans">
       
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 mb-6 flex-wrap">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6 flex-wrap">
         <button
           type="button"
           onClick={() => onSelectCategory(product.category)}
@@ -98,7 +98,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         >
           {product.category}
         </button>
-        <ChevronRight size={14} aria-hidden="true" className="text-gray-400" />
+        <ChevronRight size={14} aria-hidden="true" className="text-gray-400 shrink-0" />
         <button
           type="button"
           onClick={() => onSelectCategory(product.category, product.subcategory)}
@@ -106,8 +106,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         >
           {product.subcategory}
         </button>
-        <ChevronRight size={14} aria-hidden="true" className="text-gray-400" />
-        <span aria-current="page" className="text-gray-900 font-semibold truncate max-w-xs sm:max-w-md">
+        <ChevronRight size={14} aria-hidden="true" className="text-gray-400 shrink-0" />
+        <span aria-current="page" className="text-gray-900 font-semibold truncate max-w-[160px] sm:max-w-md">
           {product.sku}
         </span>
       </nav>
@@ -146,7 +146,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           {/* Active Large Display */}
-          <div className="flex-1 bg-white border border-gray-200 rounded-xl p-6 sm:p-8 flex items-center justify-center min-h-[340px] sm:min-h-[420px] max-h-[500px] shadow-xs">
+          <div className="flex-1 bg-white border border-gray-200 rounded-xl p-4 sm:p-8 flex items-center justify-center min-h-[260px] sm:min-h-[380px] lg:min-h-[420px] max-h-[360px] sm:max-h-[500px] shadow-xs">
             <img 
               src={optimizeImageUrl(product.images[activeImageIndex] || product.images[0], 900)} 
               alt={product.name}
@@ -251,9 +251,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
               <div className="divide-y divide-gray-100">
                 {Object.entries(product.specs).map(([key, val]) => (
-                  <div key={key} className="grid grid-cols-3 px-4 py-2.5">
-                    <span className="font-semibold text-gray-600">{key}</span>
-                    <span className="col-span-2 text-gray-900 font-medium">{val}</span>
+                  <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 px-3 sm:px-4 py-2.5">
+                    <span className="font-semibold text-gray-600 break-words">{key}</span>
+                    <span className="sm:col-span-2 text-gray-900 font-medium break-words">{val}</span>
                   </div>
                 ))}
               </div>
@@ -404,12 +404,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
       {/* Multiple Recommendations / Related Products Section */}
       {relatedRecommendations.length > 0 && (
-        <section className="mt-16 pt-10 border-t border-gray-300">
-          <div className="flex items-center justify-between mb-6">
+        <section className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t border-gray-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Sparkles size={22} className="text-amber-500" />
-                Recommended Equipment &amp; Related Hardware
+              <h2 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Sparkles size={20} className="text-amber-500 shrink-0" />
+                <span>Recommended Equipment &amp; Related Hardware</span>
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Engineered to deploy seamlessly with {product.name}
@@ -418,14 +418,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <button
               type="button"
               onClick={() => onSelectCategory(product.category)}
-              className="text-xs sm:text-sm text-blue-700 hover:text-[#c45500] hover:underline font-semibold flex items-center gap-1"
+              className="text-xs sm:text-sm text-blue-700 hover:text-[#c45500] hover:underline font-semibold flex items-center gap-1 shrink-0 cursor-pointer self-start sm:self-auto"
             >
               <span>View all in {product.category}</span>
               <ArrowRight size={14} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {relatedRecommendations.map((rec) => {
               const recHasPrice = !!(rec.priceUSD && rec.priceUSD > 0);
               return (

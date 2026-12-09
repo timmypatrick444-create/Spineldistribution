@@ -288,32 +288,32 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   };
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-10 font-sans">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-gray-200 mb-10">
+    <div className="w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-10 font-sans">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 pb-5 sm:pb-6 border-b border-gray-200 mb-6 sm:mb-10">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">Your Orders &amp; Tax Invoices</h1>
-          <p className="text-base sm:text-lg text-gray-600 mt-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Your Orders &amp; Tax Invoices</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1.5">
             Track hardware dispatches, complete pending orders via Paystack, download invoices, or manage your order list.
           </p>
         </div>
 
         {/* Filter and search */}
-        <div className="flex items-center gap-3.5 flex-wrap">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-64">
             <input
               type="text"
               placeholder="Search all orders..."
               value={searchOrder}
               onChange={(e) => setSearchOrder(e.target.value)}
-              className="border border-gray-300 rounded-lg px-4 py-2.5 text-base text-gray-800 pl-10 outline-none focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 w-64 shadow-xs"
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm sm:text-base text-gray-800 pl-10 outline-none focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 shadow-xs"
             />
-            <Search size={18} className="absolute left-3.5 top-3 text-gray-400" />
+            <Search size={17} className="absolute left-3.5 top-2.5 text-gray-400" />
           </div>
 
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="border border-gray-300 rounded-lg px-4 py-2.5 text-base text-gray-800 outline-none focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 bg-white cursor-pointer shadow-xs font-semibold"
+            className="border border-gray-300 rounded-lg px-3.5 py-2 text-sm sm:text-base text-gray-800 outline-none focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 bg-white cursor-pointer shadow-xs font-semibold"
           >
             <option value="all">All Orders ({orders.length})</option>
             <option value="completed">Completed Orders</option>
@@ -349,7 +349,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
           Loading your order history...
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="bg-white p-14 text-center rounded-2xl border border-gray-200 space-y-5 shadow-xs">
+        <div className="bg-white p-8 sm:p-14 text-center rounded-2xl border border-gray-200 space-y-5 shadow-xs">
           <Package size={56} className="mx-auto text-gray-400" />
           <h3 className="text-2xl font-bold text-gray-800">No orders found</h3>
           <p className="text-base text-gray-600 max-w-md mx-auto leading-relaxed">
@@ -377,33 +377,33 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                 className="bg-white rounded-2xl border border-gray-300 shadow-sm overflow-hidden text-base sm:text-lg transition-all"
               >
                 {/* Order Header Bar */}
-                <div className="bg-gray-100/90 p-6 border-b border-gray-200 flex flex-wrap items-center justify-between gap-6 text-gray-700">
-                  <div className="flex flex-wrap items-center gap-8 sm:gap-14">
+                <div className="bg-gray-100/90 p-4 sm:p-6 border-b border-gray-200 flex flex-wrap items-center justify-between gap-4 sm:gap-6 text-gray-700">
+                  <div className="flex flex-wrap items-center gap-5 sm:gap-10">
                     <div>
                       <span className="block text-xs sm:text-sm uppercase tracking-wider text-gray-500 font-bold mb-1">Order Placed</span>
-                      <span className="font-bold text-gray-900 text-base sm:text-lg">
+                      <span className="font-bold text-gray-900 text-sm sm:text-lg">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
                     <div>
                       <span className="block text-xs sm:text-sm uppercase tracking-wider text-gray-500 font-bold mb-1">Total (Free Shipping)</span>
-                      <span className="font-extrabold text-gray-900 text-lg sm:text-2xl">
+                      <span className="font-extrabold text-gray-900 text-base sm:text-2xl">
                         {formatPrice(order.subtotalUSD ?? order.totalUSD)}
                       </span>
                     </div>
 
                     <div>
                       <span className="block text-xs sm:text-sm uppercase tracking-wider text-gray-500 font-bold mb-1">Ship To</span>
-                      <span className="font-bold text-gray-900 text-base sm:text-lg">
+                      <span className="font-bold text-gray-900 text-sm sm:text-lg">
                         {order.shippingAddress.fullName}
                       </span>
                     </div>
                   </div>
 
                   {/* Right Header: Order # & Action buttons */}
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div className="text-right">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 w-full lg:w-auto lg:justify-end">
+                    <div className="text-left sm:text-right break-all">
                       <span className="block text-sm sm:text-base font-bold text-gray-900">Order # {order.orderNumber}</span>
                       <span className="text-xs sm:text-sm text-gray-500 font-mono">Ref: {order.paymentReference || 'Unpaid'}</span>
                     </div>
@@ -460,7 +460,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                 </div>
 
                 {/* Order Body */}
-                <div className="p-7 space-y-6">
+                <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
                   
                   {/* Status line */}
                   <div className="flex items-center justify-between pb-5 border-b border-gray-100 flex-wrap gap-3 text-base sm:text-lg">
@@ -490,8 +490,8 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                   {/* Products list */}
                   <div className="divide-y divide-gray-100">
                     {order.items.map((item, iIdx) => (
-                      <div key={iIdx} className="py-5 flex items-center justify-between gap-6">
-                        <div className="flex items-center gap-5 sm:gap-6">
+                      <div key={iIdx} className="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
+                        <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
                           <img 
                             src={optimizeImageUrl(item.image, 220)} 
                             alt={item.name} 
@@ -499,23 +499,23 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                             decoding="async"
                             referrerPolicy="no-referrer"
                             onError={(e) => handleProductImageError(e, item.image)}
-                            className="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl border border-gray-200 p-2 shrink-0 bg-gray-50" 
+                            className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl border border-gray-200 p-1.5 sm:p-2 shrink-0 bg-gray-50" 
                           />
-                          <div>
+                          <div className="min-w-0">
                             <h4 
                               onClick={() => onSelectProductById(item.productId)}
-                              className="font-bold text-gray-900 hover:text-[#c45500] cursor-pointer line-clamp-1 text-lg sm:text-xl"
+                              className="font-bold text-gray-900 hover:text-[#c45500] cursor-pointer line-clamp-2 text-sm sm:text-lg"
                             >
                               {item.name}
                             </h4>
-                            <p className="text-gray-500 text-sm sm:text-base mt-1.5">
+                            <p className="text-gray-500 text-xs sm:text-sm mt-1">
                               SKU: <span className="font-mono text-gray-700">{item.sku}</span> | Qty: <strong className="text-gray-900 font-bold">{item.quantity}</strong>
                             </p>
                           </div>
                         </div>
 
-                        <div className="text-right shrink-0">
-                          <div className="font-black text-gray-900 text-lg sm:text-2xl">
+                        <div className="text-left sm:text-right shrink-0 pl-[78px] sm:pl-0">
+                          <div className="font-black text-gray-900 text-base sm:text-2xl">
                             {formatPrice(item.priceUSD * item.quantity)}
                           </div>
                         </div>

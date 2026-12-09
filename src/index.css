@@ -28,6 +28,20 @@ body {
   outline-offset: 2px;
 }
 
+/* Unified search bar onclick & focus outline covering dropdown, input, and submit button */
+form[role="search"] :is(button, input):focus,
+form[role="search"] :is(button, input):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+form[role="search"]:focus-within,
+form[role="search"][data-search-active="true"] {
+  outline: 2px solid #e77600;
+  outline-offset: 0px;
+  box-shadow: 0 0 0 3px #ff9900;
+}
+
 /* Off-screen rendering optimization for heavy mobile/tablet carousels */
 .perf-section-auto {
   content-visibility: auto;

@@ -189,8 +189,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       : selectedCategory || 'All Hardware & Security Products';
 
   return (
-    // Standardized 20px gutter matching all pages: w-full px-[20px]
-    <div className="w-full px-[20px] py-6 font-sans">
+    // Standardized responsive gutter matching all pages
+    <div className="w-full px-3 sm:px-[20px] py-4 sm:py-6 font-sans">
       <h1 className="sr-only">{catalogHeading}</h1>
 
       {/* Breadcrumbs & Results Top Bar */}
@@ -240,20 +240,22 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </nav>
 
         {/* Sort Dropdown & Mobile Filter */}
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <label htmlFor="sort-select" className="text-gray-700 ml-1 font-medium">Sort by:</label>
-          <select
-            id="sort-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="bg-gray-50 border border-gray-300 rounded px-2.5 py-1.5 min-h-[38px] text-xs text-gray-900 font-medium outline-none focus:border-[#e77600] cursor-pointer"
-          >
-            <option value="featured">Featured (All Categories)</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="rating">Avg. Customer Review</option>
-            <option value="newest">Newest Arrivals</option>
-          </select>
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-initial">
+            <label htmlFor="sort-select" className="text-gray-700 font-medium shrink-0">Sort by:</label>
+            <select
+              id="sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="min-w-0 flex-1 sm:flex-initial max-w-full bg-gray-50 border border-gray-300 rounded px-2.5 py-1.5 min-h-[38px] text-xs text-gray-900 font-medium outline-none focus:border-[#e77600] cursor-pointer"
+            >
+              <option value="featured">Featured (All Categories)</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">Avg. Customer Review</option>
+              <option value="newest">Newest Arrivals</option>
+            </select>
+          </div>
 
           {/* Mobile Filter Toggle */}
           <button
@@ -261,7 +263,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             onClick={() => setMobileFilterOpen(true)}
             aria-expanded={mobileFilterOpen}
             aria-controls="mobile-catalog-filters"
-            className="md:hidden flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 min-h-[38px] rounded border border-gray-300 cursor-pointer font-medium"
+            className="md:hidden flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-900 px-3 py-1.5 min-h-[38px] rounded border border-gray-300 cursor-pointer font-medium shrink-0"
           >
             <Filter size={14} aria-hidden="true" />
             <span>Filters</span>
@@ -269,10 +271,10 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-6 items-start">
+      <div className="flex gap-5 lg:gap-6 items-start">
         
         {/* LEFT SIDEBAR FILTERS (Desktop & Landscape Tablet) */}
-        <aside aria-label="Product Filters" className="hidden md:block w-60 xl:w-64 shrink-0 space-y-5 text-sm">
+        <aside aria-label="Product Filters" className="hidden md:block w-52 lg:w-60 xl:w-64 shrink-0 space-y-5 text-sm">
           
           {/* Active Filter Clear */}
           {(selectedCategory || selectedSubcategory || selectedBrand !== 'All' || minRating > 0 || inStockOnly || minPrice || maxPrice) && (
@@ -399,9 +401,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 placeholder="$ Min"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-20 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
+                className="w-full min-w-0 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
               />
-              <span className="text-gray-600">to</span>
+              <span className="text-gray-600 shrink-0">to</span>
               <input
                 type="number"
                 min="0"
@@ -410,7 +412,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 placeholder="$ Max"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-20 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
+                className="w-full min-w-0 border border-gray-300 rounded px-2 py-1.5 outline-none focus:border-[#e77600]"
               />
             </div>
           </div>
@@ -450,12 +452,12 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             </div>
           ) : (
             <>
-              {/* Product Grid: 5 columns per row on large desktop (2xl:grid-cols-5) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+              {/* Product Grid: 2 columns on mobile >=380px, 5 columns on 2xl desktop */}
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4">
                 {paginatedProducts.map((prod, idx) => (
                   <article
                     key={`${prod.id || 'prod'}-${prod.sku || idx}-${idx}`}
-                    className="bg-white border border-gray-200 rounded-lg p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow min-w-0"
+                    className="bg-white border border-gray-200 rounded-lg p-3 sm:p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow min-w-0"
                   >
                     <button
                       type="button"

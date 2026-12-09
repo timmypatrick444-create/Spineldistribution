@@ -702,8 +702,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     <div className="w-full min-h-screen bg-[#0f172a] text-slate-100 font-sans flex flex-col lg:flex-row">
       
       {/* 1. MOBILE TOP HEADER BAR WITH DRAWER TOGGLE */}
-      <header className="lg:hidden bg-[#1e293b] border-b border-slate-700/80 px-4 py-3 sticky top-0 z-30 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+      <header className="lg:hidden bg-[#1e293b] border-b border-slate-700/80 px-3 sm:px-4 py-3 sticky top-0 z-30 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
             alt="SPINEL DISTRIBUTION"
@@ -712,18 +712,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             className="w-8 h-8 rounded-lg object-contain shrink-0"
             referrerPolicy="no-referrer"
           />
-          <div>
-            <span className="font-extrabold text-white text-sm tracking-tight block">
+          <div className="min-w-0">
+            <span className="font-extrabold text-white text-xs sm:text-sm tracking-tight block truncate">
               SPINEL DISTRIBUTION
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-400 block">
               Admin Console
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700 truncate max-w-[105px] sm:max-w-none">
             {activeTab === 'inventory' && 'Inventory'}
             {activeTab === 'rfq' && 'Quotes (RFQs)'}
             {activeTab === 'orders' && 'Orders'}
@@ -735,7 +735,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(prev => !prev)}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer shrink-0"
             aria-label="Toggle navigation menu"
           >
             {mobileSidebarOpen ? <X size={18} /> : <Menu size={18} />}
@@ -1083,10 +1083,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* 4. MAIN CONTENT AREA */}
       <main className="flex-1 min-w-0 flex flex-col pb-16">
-        {/* Desktop Top Header Bar with 20px gutter */}
-        <div className="bg-[#1e293b]/90 backdrop-blur-xs border-b border-slate-700/80 px-[20px] py-4 sticky top-0 z-20 flex items-center justify-between">
-          <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+        {/* Desktop Top Header Bar with responsive gutter */}
+        <div className="bg-[#1e293b]/90 backdrop-blur-xs border-b border-slate-700/80 px-3 sm:px-[20px] py-3 sm:py-4 lg:sticky lg:top-0 z-20 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-extrabold text-white tracking-tight">
               {activeTab === 'inventory' && 'Master Inventory Management'}
               {activeTab === 'rfq' && 'Enterprise Quote Requests & RFQs'}
               {activeTab === 'orders' && 'Customer Orders & Invoices'}
@@ -1105,15 +1105,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {activeTab === 'cpanel-deploy' && 'Instant zip download, Passenger worker reload, and zero-cache diagnostics'}
             </p>
           </div>
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <span className="text-[11px] font-mono bg-slate-800 text-slate-300 px-3 py-1 rounded-lg border border-slate-700 font-semibold">
               Spinel Admin v2.4
             </span>
           </div>
         </div>
 
-        {/* Content Container with 20px gutter */}
-        <div className="w-full px-[20px] pt-6 space-y-6">
+        {/* Content Container with responsive gutter */}
+        <div className="w-full px-3 sm:px-[20px] pt-4 sm:pt-6 space-y-6">
           {/* Stat Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
@@ -1204,9 +1204,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="mt-6 space-y-4">
             
             {/* Search & Filter Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1e293b] p-4 rounded-xl border border-slate-700/80 text-xs">
-              <div className="flex items-center gap-3 flex-1 min-w-[260px]">
-                <div className="relative flex-1">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#1e293b] p-3.5 sm:p-4 rounded-xl border border-slate-700/80 text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:flex-1 min-w-0">
+                <div className="relative w-full sm:flex-1 min-w-0">
                   <input
                     type="text"
                     placeholder="Search catalog by SKU, Product Name, or Brand..."
@@ -1220,7 +1220,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full sm:w-auto bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
                 >
                   <option value="All">All 16 Categories</option>
                   {CATEGORIES.map(c => (
@@ -1229,7 +1229,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 w-full lg:w-auto shrink-0">
                 {products.length > 0 && (
                   <button
                     onClick={handleClearAllProducts}
@@ -1299,7 +1299,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Master Inventory Table (20 products per page) */}
             <div className="bg-[#1e293b] rounded-xl border border-slate-700/80 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
+                <table className="w-full min-w-[780px] text-left text-xs text-slate-300">
                   <thead className="bg-[#0f172a] text-slate-400 font-semibold border-b border-slate-700">
                     <tr>
                       <th className="py-3 px-4">Image</th>
@@ -1435,9 +1435,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="mt-6 space-y-4">
             
             {/* Search and Status Filters */}
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1e293b] p-4 rounded-xl border border-slate-700/80 text-xs">
-              <div className="flex items-center gap-3 flex-1 min-w-[260px]">
-                <div className="relative flex-1">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#1e293b] p-3.5 sm:p-4 rounded-xl border border-slate-700/80 text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:flex-1 min-w-0">
+                <div className="relative w-full sm:flex-1 min-w-0">
                   <input
                     type="text"
                     placeholder="Search by RFQ ID, Company, Contact, Email, or Product..."
@@ -1451,7 +1451,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={rfqStatusFilter}
                   onChange={(e) => setRfqStatusFilter(e.target.value)}
-                  className="bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full sm:w-auto bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Under Review">Under Review</option>
@@ -1461,20 +1461,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </select>
               </div>
 
-              <div className="text-slate-400 text-xs">
+              <div className="text-slate-400 text-xs shrink-0">
                 Total RFQs: <strong className="text-white">{filteredQuotes.length}</strong>
               </div>
             </div>
 
             {/* RFQs Table */}
             <div className="bg-[#1e293b] rounded-xl border border-slate-700/80 overflow-hidden">
-              <div className="p-4 border-b border-slate-700 flex justify-between items-center text-xs">
+              <div className="p-4 border-b border-slate-700 flex flex-wrap justify-between items-center gap-2 text-xs">
                 <span className="font-bold text-white text-sm">Enterprise Quotations &amp; RFQs</span>
                 <span className="text-slate-400">{quotes.length} total requests received</span>
               </div>
 
               {filteredQuotes.length === 0 ? (
-                <div className="p-12 text-center text-slate-400 text-xs">
+                <div className="p-8 sm:p-12 text-center text-slate-400 text-xs">
                   <FileText size={36} className="mx-auto mb-2 text-slate-600" />
                   <p className="font-semibold text-slate-300">No quote requests found</p>
                   <p className="text-[11px] text-slate-500 mt-1">
@@ -1483,7 +1483,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-300">
+                  <table className="w-full min-w-[780px] text-left text-xs text-slate-300">
                     <thead className="bg-[#0f172a] text-slate-400 font-semibold border-b border-slate-700">
                       <tr>
                         <th className="py-3 px-4">RFQ Ref #</th>
@@ -1592,7 +1592,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {activeTab === 'orders' && (
           <div className="mt-6 space-y-4">
             <div className="bg-[#1e293b] rounded-xl border border-slate-700/80 overflow-hidden">
-              <div className="p-4 border-b border-slate-700 flex justify-between items-center text-xs">
+              <div className="p-4 border-b border-slate-700 flex flex-wrap justify-between items-center gap-2 text-xs">
                 <span className="font-bold text-white text-sm">All Customer Hardware Orders</span>
                 <span className="text-slate-400">Total: {orders.length} orders recorded</span>
               </div>
@@ -1603,7 +1603,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-300">
+                  <table className="w-full min-w-[780px] text-left text-xs text-slate-300">
                     <thead className="bg-[#0f172a] text-slate-400 font-semibold border-b border-slate-700">
                       <tr>
                         <th className="py-3 px-4">Order #</th>
@@ -1735,10 +1735,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
               {/* Option 1: File Dropzone */}
-              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-6 flex flex-col justify-between">
+              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-6 flex flex-col justify-between">
                 <div>
                   <h4 className="font-bold text-white text-sm mb-1 flex items-center gap-2">
-                    <FileSpreadsheet size={18} className="text-amber-400" />
+                    <FileSpreadsheet size={18} className="text-amber-400 shrink-0" />
                     Option 1: Upload Excel (.xlsx) or CSV File
                   </h4>
                   <p className="text-slate-400 text-xs mb-4">
@@ -1756,7 +1756,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }
                     }}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${dragActive ? 'border-amber-400 bg-amber-500/5' : 'border-slate-700 hover:border-slate-500 bg-slate-900/40'}`}
+                    className={`border-2 border-dashed rounded-xl p-5 sm:p-8 text-center cursor-pointer transition-all ${dragActive ? 'border-amber-400 bg-amber-500/5' : 'border-slate-700 hover:border-slate-500 bg-slate-900/40'}`}
                   >
                     <Upload size={32} className="mx-auto text-slate-400 mb-3" />
                     <span className="text-xs font-semibold text-slate-200 block mb-1">
@@ -1782,7 +1782,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Option 2: Direct CSV Paste */}
-              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-6 flex flex-col justify-between">
+              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-6 flex flex-col justify-between">
                 <div>
                   <h4 className="font-bold text-white text-sm mb-1 flex items-center gap-2">
                     <FileText size={18} className="text-amber-400" />
@@ -1861,14 +1861,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="mt-6 space-y-6">
             
             {/* Top Status Header Card */}
-            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${smtpUser ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
+            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${smtpUser ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
                   <MailCheck size={22} />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    cPanel Webmail &amp; SMTP Dispatcher
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
+                    <span>cPanel Webmail &amp; SMTP Dispatcher</span>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${smtpUser ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}`}>
                       {smtpUser ? 'Configured' : 'Setup Required'}
                     </span>
@@ -1908,7 +1908,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               {/* Form Column (2/3 width) */}
-              <div className="lg:col-span-2 bg-[#1e293b] border border-slate-700/80 rounded-xl p-6 space-y-5">
+              <div className="lg:col-span-2 bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-6 space-y-5">
                 <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-700/80 pb-3">
                   <Mail size={16} className="text-amber-400" />
                   cPanel Webmail SMTP Credentials
@@ -1998,7 +1998,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </span>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-700/80 flex items-center justify-between">
+                  <div className="pt-3 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-[11px] text-slate-400">
                       Saves automatically to <code className="text-amber-400 font-mono">db_config.json</code>
                     </span>
@@ -2015,7 +2015,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Live Test & Diagnostic Dispatcher (1/3 width) */}
-              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-6 flex flex-col justify-between space-y-4">
+              <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-6 flex flex-col justify-between space-y-4">
                 <div>
                   <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-700/80 pb-3">
                     <Send size={16} className="text-sky-400" />
@@ -2088,14 +2088,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="mt-6 space-y-6">
 
             {/* Top Status Header Card */}
-            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
                   <Server size={22} />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    cPanel Production Live Sync &amp; Deployment
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
+                    <span>cPanel Production Live Sync &amp; Deployment</span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                       Build Verified
                     </span>
@@ -2186,7 +2186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Step-by-Step Deployment Instructions Card */}
-            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-6 space-y-4">
+            <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4 sm:p-6 space-y-4">
               <h4 className="font-bold text-white text-sm flex items-center gap-2 border-b border-slate-700/80 pb-3">
                 <Server size={16} className="text-amber-400" />
                 How to Upload and Reflect Updates on Your Live Domain in 60 Seconds
@@ -2419,8 +2419,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* EDIT PRODUCT MODAL: INVENTORY MANAGEMENT */}
       {/* ------------------------------------------------------------- */}
       {editingProduct && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-2xl w-full p-6 text-slate-200 text-xs space-y-5 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-2xl w-full p-4 sm:p-6 text-slate-200 text-xs space-y-5 shadow-2xl relative my-auto max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-slate-700 pb-3">
               <div>
@@ -2629,7 +2629,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-700">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-700">
                 <button
                   type="button"
                   onClick={() => setEditingProduct(null)}

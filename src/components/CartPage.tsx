@@ -55,11 +55,11 @@ export const CartPage: React.FC<CartPageProps> = ({
   const hasUnpricedCartItems = cart.some(item => !item.product.priceUSD || item.product.priceUSD <= 0);
 
   return (
-    <div className="w-full px-[20px] py-8 font-sans">
-      <div className={`grid grid-cols-1 ${cart.length > 0 ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>
+    <div className="w-full px-3 sm:px-[20px] py-5 sm:py-8 font-sans">
+      <div className={`grid grid-cols-1 ${cart.length > 0 ? 'lg:grid-cols-12' : ''} gap-6 lg:gap-8 items-start`}>
         
         {/* Left: Cart Items List (Full width when empty, Col 1-8 / Col 1-9 on XL when items present) */}
-        <div className={`${cart.length > 0 ? 'lg:col-span-8 xl:col-span-9' : 'w-full'} bg-white p-6 sm:p-8 rounded-xl border border-gray-200 shadow-xs`}>
+        <div className={`${cart.length > 0 ? 'lg:col-span-8 xl:col-span-9' : 'w-full'} bg-white p-4 sm:p-8 rounded-xl border border-gray-200 shadow-xs`}>
           
           <div className="flex items-center justify-between pb-4 border-b border-gray-200 flex-wrap gap-2">
             <div>
@@ -101,7 +101,7 @@ export const CartPage: React.FC<CartPageProps> = ({
               {cart.map((item, idx) => {
                 const itemHasPrice = !!(item.product.priceUSD && item.product.priceUSD > 0);
                 return (
-                  <div key={`${item.product.id || 'cart-item'}-${idx}`} className="py-5 flex flex-col sm:flex-row gap-5 items-start">
+                  <div key={`${item.product.id || 'cart-item'}-${idx}`} className="py-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
                     
                     {/* Item Image */}
                     <div 
@@ -120,7 +120,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                     </div>
 
                     {/* Item Details */}
-                    <div className="flex-1 space-y-1.5">
+                    <div className="flex-1 min-w-0 w-full space-y-1.5">
                       <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                         {item.product.brand} • SKU: {item.product.sku}
                       </div>
@@ -191,7 +191,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                     </div>
 
                     {/* Item Price */}
-                    <div className="text-right shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div className="text-left sm:text-right shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                       {itemHasPrice ? (
                         <>
                           <div className="text-base sm:text-lg font-bold text-[#b12704]">
@@ -204,7 +204,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                           )}
                         </>
                       ) : (
-                        <div className="text-right">
+                        <div className="text-left sm:text-right">
                           <span className="inline-block bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded border border-amber-300">
                             Price on Request
                           </span>
@@ -327,7 +327,7 @@ export const CartPage: React.FC<CartPageProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {recommendations.map((rec) => {
               const recHasPrice = !!(rec.priceUSD && rec.priceUSD > 0);
               return (

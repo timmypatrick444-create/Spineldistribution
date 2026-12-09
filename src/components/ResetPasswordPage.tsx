@@ -211,13 +211,13 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="flex items-center gap-3 cursor-pointer group focus:outline-none"
+          className="flex items-center gap-3 cursor-pointer focus:outline-none"
           title="Return to Spinel Distribution Home"
         >
           <img 
             src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png"
             alt="SPINEL DISTRIBUTION"
-            className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-8 sm:h-9 w-auto object-contain"
             referrerPolicy="no-referrer"
             onError={(e) => {
               (e.target as HTMLImageElement).src = 'https://res.cloudinary.com/bmv4hvtk/image/upload/v1795722782/Spinel_Orange_Logo.png';
@@ -227,8 +227,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
       </header>
 
       {/* Main Container Card */}
-      <main className="w-full max-w-[460px] mx-auto px-4 py-4 flex-1 flex flex-col justify-center">
-        <div className="bg-white border border-gray-300 rounded-2xl p-6 sm:p-8 shadow-sm">
+      <main className="w-full max-w-[460px] mx-auto px-3 sm:px-4 py-4 flex-1 flex flex-col justify-center">
+        <div className="bg-white border border-gray-300 rounded-2xl p-5 sm:p-8 shadow-sm">
           
           {/* STEP 1: Request OTP */}
           {step === 'request_otp' && (
@@ -331,7 +331,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                   </label>
                   
                   {/* 6 Digit Input Boxes */}
-                  <div className="flex justify-center items-center gap-2 sm:gap-2.5">
+                  <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5 max-w-[340px] mx-auto">
                     {otpDigits.map((digit, index) => (
                       <input
                         key={index}
@@ -345,7 +345,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
                         value={digit}
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                        className="w-11 h-12 sm:w-12 sm:h-13 text-center text-xl sm:text-2xl font-bold rounded-lg border border-gray-300 focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 outline-none transition-all bg-white"
+                        className="w-full h-12 sm:h-13 text-center text-lg sm:text-2xl font-bold rounded-lg border border-gray-300 focus:border-[#e77600] focus:ring-2 focus:ring-[#e77600]/30 outline-none transition-all bg-white"
                       />
                     ))}
                   </div>
@@ -556,7 +556,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
 
       {/* Standalone Minimal Footer */}
       <footer className="w-full py-6 px-4 text-center border-t border-gray-200 bg-white/70 mt-8">
-        <div className="flex flex-wrap justify-center gap-6 text-xs text-gray-600 mb-2">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2.5 sm:gap-6 text-xs text-gray-600 mb-2">
           <button type="button" onClick={() => onNavigate('home')} className="hover:text-blue-700 hover:underline cursor-pointer">
             Storefront
           </button>

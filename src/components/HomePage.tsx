@@ -352,7 +352,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         aria-label="Featured Hardware Categories"
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
-        className="relative h-[380px] sm:h-[440px] md:h-[500px] w-full overflow-hidden bg-black select-none"
+        className="relative h-[340px] sm:h-[420px] md:h-[480px] w-full overflow-hidden bg-black select-none"
       >
         
         {/* Render only current & adjacent slides for instant LCP and smooth transitions */}
@@ -386,10 +386,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           );
         })}
 
-        {/* Hero Slide Content: 50px downward on mobile, 50px rightward on tablet, 100px rightward on desktop */}
-        <div className="relative w-full h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-start pt-3 sm:pt-6 md:pt-8 text-white z-20">
-          <div className="max-w-xl space-y-3 sm:space-y-4 translate-y-[50px] sm:translate-y-0 sm:translate-x-[50px] lg:translate-x-[100px] transition-transform duration-200">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
+        {/* Hero Slide Content positioned safely inside nav arrows and above bento overlap */}
+        <div className="relative w-full h-full pl-13 pr-13 sm:pl-16 sm:pr-16 lg:pl-24 lg:pr-16 flex flex-col justify-center pb-14 sm:pb-24 md:pb-28 text-white z-20">
+          <div className="max-w-xl space-y-2.5 sm:space-y-4">
+            <h1 className="text-xl sm:text-3xl md:text-5xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
               {slide.title}
             </h1>
             <p className="text-xs sm:text-sm md:text-base text-gray-200 line-clamp-2 drop-shadow">
@@ -399,7 +399,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectCategory(slide.category, slide.subcategory)}
-                className="bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold px-5 sm:px-6 py-2.5 rounded shadow-lg text-xs sm:text-sm transition-all transform hover:scale-[1.02] cursor-pointer min-h-[40px]"
+                className="bg-[#febd69] hover:bg-[#f3a847] text-[#131921] font-bold px-4 sm:px-6 py-2.5 rounded shadow-lg text-xs sm:text-sm transition-all transform hover:scale-[1.02] cursor-pointer min-h-[40px]"
               >
                 {slide.ctaText}
               </button>
@@ -411,32 +411,32 @@ export const HomePage: React.FC<HomePageProps> = ({
         <button
           type="button"
           onClick={() => setCurrentSlide(prev => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-          className="absolute left-2 top-[35%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
+          className="absolute left-1.5 sm:left-2.5 top-[40%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
           aria-label="Previous slide"
         >
-          <ChevronLeft size={28} aria-hidden="true" />
+          <ChevronLeft size={26} aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => setCurrentSlide(prev => (prev + 1) % HERO_SLIDES.length)}
-          className="absolute right-2 top-[35%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
+          className="absolute right-1.5 sm:right-2.5 top-[40%] sm:top-[38%] -translate-y-1/2 z-30 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 text-white/90 hover:text-white bg-black/40 hover:bg-black/70 rounded transition-colors cursor-pointer"
           aria-label="Next slide"
         >
-          <ChevronRight size={28} aria-hidden="true" />
+          <ChevronRight size={26} aria-hidden="true" />
         </button>
 
         {/* Bottom Gradient Fade into Gray Background */}
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#eaeded] via-[#eaeded]/70 to-transparent pointer-events-none z-20" />
+        <div className="absolute bottom-0 inset-x-0 h-24 sm:h-32 bg-gradient-to-t from-[#eaeded] via-[#eaeded]/70 to-transparent pointer-events-none z-20" />
       </section>
 
-      {/* 2. OVERLAPPING 4-ITEM / FEATURED BENTO CARDS with 20px gutter */}
-      <section aria-label="Featured Hardware Departments" className="w-full px-[20px] relative -mt-24 sm:-mt-36 z-20">
+      {/* 2. OVERLAPPING 4-ITEM / FEATURED BENTO CARDS with responsive gutter */}
+      <section aria-label="Featured Hardware Departments" className="w-full px-3 sm:px-[20px] relative -mt-12 sm:-mt-28 md:-mt-32 z-20">
         
         {/* 4-Column Grid with 10px gap increasing the width of the 4 sections */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-[10px]">
           
           {/* Box 1: Video Surveillance */}
-          <div className="bg-white p-4.5 rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div className="bg-white p-4 sm:p-4.5 rounded-[16px] sm:rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
             <div>
               <h2 className="text-lg font-bold text-gray-900 mb-3 leading-snug">
                 Video Surveillance &amp; Cameras
@@ -538,7 +538,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Box 2: Fiber Optic & Hybrid Cables */}
-          <div className="bg-white p-4.5 rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div className="bg-white p-4 sm:p-4.5 rounded-[16px] sm:rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-lg font-bold text-gray-900 leading-snug">
@@ -642,7 +642,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Box 3: Networking & Connectivity */}
-          <div className="bg-white p-4.5 rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div className="bg-white p-4 sm:p-4.5 rounded-[16px] sm:rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
             <div>
               <h2 className="text-lg font-bold text-gray-900 mb-3 leading-snug">
                 Networking &amp; Connectivity
@@ -744,7 +744,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Box 4: Access Control & Biometrics */}
-          <div className="bg-white p-4.5 rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
+          <div className="bg-white p-4 sm:p-4.5 rounded-[16px] sm:rounded-[20px] shadow-sm border border-gray-200 flex flex-col justify-between">
             <div>
               <h2 className="text-lg font-bold text-gray-900 mb-3 leading-snug">
                 Access Control &amp; Biometrics

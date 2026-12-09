@@ -35,8 +35,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="w-full py-16 px-[20px] flex flex-col justify-center items-center font-sans">
-      <div className="w-full max-w-md bg-white border border-gray-300 rounded-xl shadow-sm p-8 space-y-6">
+    <div className="w-full py-10 sm:py-16 px-3 sm:px-[20px] flex flex-col justify-center items-center font-sans">
+      <div className="w-full max-w-md bg-white border border-gray-300 rounded-xl shadow-sm p-5 sm:p-8 space-y-6">
         
         {/* Security Shield Header */}
         <div className="text-center space-y-2">
