@@ -144,11 +144,23 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+function stripMatchedQuotes(val: string): string {
+  const trimmed = val.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 // Environment variables configuration (All sensitive data parsed strictly through server env)
 const getConfiguredAdminEmail = () =>
-  (process.env.ADMIN_TECHNICAL_EMAIL || '').replace(/^["']|["']$/g, '').trim().toLowerCase();
+  stripMatchedQuotes(process.env.ADMIN_TECHNICAL_EMAIL || '').toLowerCase();
 const getConfiguredAdminAccessKey = () =>
-  (process.env.ADMIN_ACCESS_KEY || '').replace(/^["']|["']$/g, '').trim();
+  stripMatchedQuotes(process.env.ADMIN_ACCESS_KEY || '');
 
 const USD_TO_NGN_EXCHANGE_RATE = parseFloat(process.env.USD_TO_NGN_EXCHANGE_RATE || '1580');
 const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_spinel_sample_distribution';
@@ -210,6 +222,7 @@ function loadAllPossibleEnvFiles() {
   const candidates = [
     path.join(__dirname, '.env'),
     path.join(process.cwd(), '.env'),
+    path.join(process.cwd(), '.env.local'),
     path.join(process.env.APP_ROOT || '', '.env'),
     path.join(__dirname, '../.env'),
     path.join(process.cwd(), '../.env'),
@@ -219,7 +232,12 @@ function loadAllPossibleEnvFiles() {
   for (const envPath of candidates) {
     if (fs.existsSync(envPath)) {
       try {
-        dotenv.config({ path: envPath });
+        const parsed = dotenv.parse(fs.readFileSync(envPath));
+        for (const [key, val] of Object.entries(parsed)) {
+          if (!process.env[key] || process.env[key]!.trim() === '') {
+            process.env[key] = val;
+          }
+        }
       } catch {}
     }
   }
@@ -1238,7 +1256,17 @@ function parseCookies(req: express.Request): Record<string, string> {
 function isHttpsRequest(req: express.Request): boolean {
   const proto = String(req.headers['x-forwarded-proto'] || req.protocol || '').split(',')[0].trim().toLowerCase();
   const ssl = String(req.headers['x-forwarded-ssl'] || '').toLowerCase();
-  return Boolean(req.secure || proto === 'https' || ssl === 'on');
+  const origin = String(req.headers.origin || '').toLowerCase();
+  const referer = String(req.headers.referer || '').toLowerCase();
+  const cfVisitor = String(req.headers['cf-visitor'] || '').toLowerCase();
+  return Boolean(
+    req.secure ||
+    proto === 'https' ||
+    ssl === 'on' ||
+    origin.startsWith('https://') ||
+    referer.startsWith('https://') ||
+    cfVisitor.includes('"https"')
+  );
 }
 
 function setAdminSessionCookie(req: express.Request, res: express.Response, token: string) {
@@ -2330,20 +2358,28 @@ app.post('/api/admin/login', (req, res) => {
   }
 
   if (!isEnvAdminConfigured()) {
+    loadAllPossibleEnvFiles();
+  }
+
+  if (!isEnvAdminConfigured()) {
     return res.status(503).json({
       error: 'Administrator authentication environment variables are not configured on the server.'
     });
   }
 
   const inputEmail = technicalEmail.trim().toLowerCase();
-  const inputKey = accessKey.trim();
+  const rawInputKey = accessKey;
+  const trimmedInputKey = accessKey.trim();
 
   const expectedEmail = getConfiguredAdminEmail();
   const expectedKey = getConfiguredAdminAccessKey();
 
-  const authorized =
-    timingSafeStringMatch(inputEmail, expectedEmail) &&
-    timingSafeStringMatch(inputKey, expectedKey);
+  const emailMatches = timingSafeStringMatch(inputEmail, expectedEmail);
+  const keyMatches =
+    timingSafeStringMatch(trimmedInputKey, expectedKey) ||
+    timingSafeStringMatch(rawInputKey, expectedKey);
+
+  const authorized = emailMatches && keyMatches;
 
   if (authorized) {
     adminLoginAttempts.delete(clientIp);
@@ -3633,14 +3669,7 @@ async function startServer() {
 
   // Enforce HTTPS, admin subdomain routing, legacy /admin redirects, and server-side dashboard gate
   app.use((req, res, next) => {
-    const hostCtx = getHostContext(req);
-
-    // Force HTTPS on live custom domains (spineldistribution.com & admin.spineldistribution.com)
-    if ((hostCtx.isAdminSubdomain || hostCtx.isProductionStorefront) && !hostCtx.isPreviewOrLocal && !isHttpsRequest(req)) {
-      return res.redirect(301, `https://${hostCtx.rawHost}${req.originalUrl}`);
-    }
-
-    // Skip redirect rules for API, static asset, image, and Vite module requests
+    // Never redirect API, static asset, image, or Vite module requests (prevents 301 turning POST /api/* into GET)
     if (
       req.path.startsWith('/api/') ||
       req.path.startsWith('/assets/') ||
@@ -3652,6 +3681,19 @@ async function startServer() {
       req.path.startsWith('/node_modules/')
     ) {
       return next();
+    }
+
+    const hostCtx = getHostContext(req);
+    const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+
+    // Force HTTPS on live custom domains when edge proxy confirms an explicit HTTP request on GET/HEAD
+    if (
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      (hostCtx.isAdminSubdomain || hostCtx.isProductionStorefront) &&
+      !hostCtx.isPreviewOrLocal &&
+      forwardedProto === 'http'
+    ) {
+      return res.redirect(301, `https://${hostCtx.rawHost}${req.originalUrl}`);
     }
 
     // 1. Main customer storefront domain: redirect legacy /admin URLs to dedicated admin subdomain

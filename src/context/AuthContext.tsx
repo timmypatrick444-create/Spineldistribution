@@ -339,19 +339,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     accessKey: string
   ): Promise<{ success: boolean; error?: string }> => {
     try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'SpinelAdminPortal'
-        },
-        body: JSON.stringify({ technicalEmail, accessKey })
-      });
+      const sendLoginRequest = () =>
+        fetch('/api/admin/login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'SpinelAdminPortal'
+          },
+          body: JSON.stringify({ technicalEmail, accessKey })
+        });
 
-      const data = await res.json().catch(() => ({}));
+      let res = await sendLoginRequest();
+      let contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+      // If an edge proxy redirected through a temporary cookie check page, retry the POST once
+      if ((res.redirected || res.url.includes('__cookie_check') || !contentType.includes('application/json')) && res.status < 400) {
+        res = await sendLoginRequest();
+        contentType = (res.headers.get('content-type') || '').toLowerCase();
+      }
+
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
       if (!res.ok || !data.success) {
-        return { success: false, error: data.error || 'Authentication failed' };
+        const fallbackError = !contentType.includes('application/json')
+          ? `Server returned unexpected response (HTTP ${res.status}). Please refresh and try again.`
+          : `Authentication failed (HTTP ${res.status})`;
+        return { success: false, error: data.error || fallbackError };
       }
 
       setAdminToken(data.token || null);
