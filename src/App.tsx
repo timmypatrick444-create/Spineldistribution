@@ -51,7 +51,7 @@ const INITIAL_SEEDED_PRODUCTS: Product[] = [
 ];
 
 function MainApp() {
-  const { isAdmin, adminAuthChecked } = useAuth();
+  const { isAdmin, adminAuthChecked, getAdminApiUrl } = useAuth();
   const onAdminSubdomain = isAdminSubdomainHost();
   const onMainStorefront = isMainProductionStorefrontHost();
 
@@ -145,7 +145,10 @@ function MainApp() {
   // Fetch products from server to sync updates seamlessly in the background
   const loadProducts = async () => {
     try {
-      const res = await fetchWithRetry('/api/products?limit=5000');
+      let res = await fetchWithRetry(getAdminApiUrl('/api/products?limit=5000'));
+      if (res.status === 404 && onAdminSubdomain) {
+        res = await fetchWithRetry(`${getStorefrontOrigin()}/api/products?limit=5000`);
+      }
       if (res.ok) {
         const data = await res.json();
         const productList: Product[] = Array.isArray(data)
@@ -227,7 +230,7 @@ function MainApp() {
 
     const checkLiveVersion = async () => {
       try {
-        const res = await fetch('/api/version', { cache: 'no-store' });
+        const res = await fetch(getAdminApiUrl('/api/version'), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.serverBootTime) {

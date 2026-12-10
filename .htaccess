@@ -12,10 +12,19 @@ DirectoryIndex index.html dist/index.html client-build/index.html index.php
 
 FileETag None
 
-# 1. Force HTTPS Redirection (Eliminates HTTP 426 "Upgrade Required" & proxy loops)
+# 0.5 Preserve Authorization header across Apache/CGI/Passenger proxies
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+# 1. Force HTTPS Redirection (Eliminates HTTP 426 "Upgrade Required" & preflight loops)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  RewriteCond %{REQUEST_METHOD} !^OPTIONS$ [NC]
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteCond %{HTTP:X-Forwarded-SSL} !on

@@ -51,7 +51,7 @@ type AdminTab = 'inventory' | 'rfq' | 'orders' | 'upload' | 'categories' | 'emai
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRefreshCatalog
 }) => {
-  const { adminLogout, adminToken } = useAuth();
+  const { adminLogout, adminToken, getAdminApiUrl } = useAuth();
   const { exchangeRate } = useCurrency();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('upload');
@@ -138,7 +138,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (adminToken && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${adminToken}`);
     }
-    const res = await fetch(url, {
+    const targetUrl = getAdminApiUrl(url);
+    const res = await fetch(targetUrl, {
       ...init,
       credentials: 'include',
       headers
@@ -250,7 +251,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const fetchServerStatus = async () => {
     try {
-      const res = await fetch('/api/version');
+      const res = await fetch(getAdminApiUrl('/api/version'));
       if (res.ok) {
         const data = await res.json();
         setServerStatusInfo(data);

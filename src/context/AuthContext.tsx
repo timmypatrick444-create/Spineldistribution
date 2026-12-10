@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { UserProfile } from '../types';
+import { isAdminSubdomainHost, getStorefrontOrigin } from '../utils/portalRouting';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -7,6 +8,7 @@ interface AuthContextType {
   adminAuthChecked: boolean;
   adminEmail: string | null;
   adminToken: string | null;
+  getAdminApiUrl: (endpoint: string) => string;
   customerLogin: (email: string, password: string) => Promise<{ success: boolean; error?: string; pendingVerification?: boolean; email?: string }>;
   customerRegisterInitiate: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string; devOtp?: string; message?: string }>;
   customerVerifyOtp: (email: string, otp: string) => Promise<{ success: boolean; error?: string; message?: string }>;
@@ -20,6 +22,11 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function isNonJsonNotFoundResponse(res: Response): boolean {
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  return res.status === 404 && !ct.includes('application/json');
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
@@ -37,6 +44,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [adminAuthChecked, setAdminAuthChecked] = useState<boolean>(false);
+  const adminApiBaseRef = useRef<string>('');
+
+  const getAdminApiUrl = useCallback((endpoint: string): string => {
+    if (!endpoint) return endpoint;
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+      return endpoint;
+    }
+    const base = adminApiBaseRef.current;
+    return base ? `${base}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}` : endpoint;
+  }, []);
 
   // Verify existing server-side HttpOnly admin session cookie on mount
   useEffect(() => {
@@ -47,10 +64,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const verifySession = async () => {
       try {
-        const res = await fetch('/api/admin/verify', {
+        let res = await fetch(getAdminApiUrl('/api/admin/verify'), {
           credentials: 'include',
           headers: { 'X-Requested-With': 'SpinelAdminPortal' }
         });
+
+        // If admin subdomain has no Node/Passenger mount, Apache returns HTML 404 for /api/*;
+        // automatically route admin API calls to the primary storefront backend over allowlisted CORS.
+        if (isNonJsonNotFoundResponse(res) && isAdminSubdomainHost()) {
+          const fallbackBase = getStorefrontOrigin();
+          if (fallbackBase && fallbackBase !== window.location.origin) {
+            adminApiBaseRef.current = fallbackBase;
+            res = await fetch(`${fallbackBase}/api/admin/verify`, {
+              credentials: 'include',
+              headers: { 'X-Requested-With': 'SpinelAdminPortal' }
+            });
+          }
+        }
+
         if (!cancelled && res.ok) {
           const data = await res.json();
           setIsAdmin(true);
@@ -80,7 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [getAdminApiUrl]);
 
   const customerLogin = async (email: string, password: string): Promise<{ success: boolean; error?: string; pendingVerification?: boolean; email?: string }> => {
     try {
@@ -339,8 +370,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     accessKey: string
   ): Promise<{ success: boolean; error?: string }> => {
     try {
-      const sendLoginRequest = () =>
-        fetch('/api/admin/login', {
+      const sendLoginRequest = (targetBase = adminApiBaseRef.current) => {
+        const url = targetBase ? `${targetBase}/api/admin/login` : '/api/admin/login';
+        return fetch(url, {
           method: 'POST',
           credentials: 'include',
           headers: {
@@ -349,9 +381,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           },
           body: JSON.stringify({ technicalEmail, accessKey })
         });
+      };
 
       let res = await sendLoginRequest();
       let contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+      // If admin subdomain serves static SPA via Apache (HTTP 404 HTML for /api/*), route to primary Node backend
+      if (isNonJsonNotFoundResponse(res) && isAdminSubdomainHost() && !adminApiBaseRef.current) {
+        const fallbackBase = getStorefrontOrigin();
+        if (fallbackBase && fallbackBase !== window.location.origin) {
+          adminApiBaseRef.current = fallbackBase;
+          res = await sendLoginRequest(fallbackBase);
+          contentType = (res.headers.get('content-type') || '').toLowerCase();
+        }
+      }
 
       // If an edge proxy redirected through a temporary cookie check page, retry the POST once
       if ((res.redirected || res.url.includes('__cookie_check') || !contentType.includes('application/json')) && res.status < 400) {
@@ -398,7 +441,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {}
 
     try {
-      await fetch('/api/admin/logout', {
+      await fetch(getAdminApiUrl('/api/admin/logout'), {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -417,6 +460,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         adminAuthChecked,
         adminEmail,
         adminToken,
+        getAdminApiUrl,
         customerLogin,
         customerRegisterInitiate,
         customerVerifyOtp,

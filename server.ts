@@ -32,6 +32,50 @@ process.on('unhandledRejection', (reason, promise) => {
 const app = express();
 // Trust reverse proxy headers (cPanel Apache/Passenger & Cloud proxies) for HTTPS/Host detection
 app.set('trust proxy', 1);
+
+function isAllowedAdminPortalOrigin(originHeader: string): boolean {
+  if (!originHeader) return false;
+  try {
+    const parsed = new URL(originHeader);
+    const hostname = parsed.hostname.toLowerCase();
+    const configuredAdminHost = stripMatchedQuotes(process.env.ADMIN_SUBDOMAIN_HOST || 'admin.spineldistribution.com').toLowerCase();
+    const configuredStorefrontHost = stripMatchedQuotes(process.env.PRIMARY_STOREFRONT_HOST || 'spineldistribution.com').toLowerCase();
+    const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.localhost');
+
+    if (parsed.protocol !== 'https:' && !isLocalHost) {
+      return false;
+    }
+
+    return (
+      hostname === configuredAdminHost ||
+      hostname === `admin.${configuredStorefrontHost}` ||
+      hostname === configuredStorefrontHost ||
+      hostname === `www.${configuredStorefrontHost}` ||
+      hostname.endsWith(`.${configuredStorefrontHost}`) ||
+      (isLocalHost && hostname.startsWith('admin.'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Strict allowlisted CORS & preflight handler so admin.spineldistribution.com can communicate
+// securely with the primary API over HTTPS when cPanel Apache serves the subdomain statically.
+app.use((req, res, next) => {
+  const originHeader = String(req.headers.origin || '').trim();
+  if (originHeader && isAllowedAdminPortalOrigin(originHeader)) {
+    res.setHeader('Access-Control-Allow-Origin', originHeader);
+    res.append('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
 // Dev server and AI Studio container proxy must always run on port 3000.
 // On cPanel production, Phusion Passenger assigns a dynamic socket path or internal port via process.env.PORT.
 let cliPort: string | undefined;
@@ -109,7 +153,7 @@ app.use((req, res, next) => {
       }
 
       res.setHeader('Content-Encoding', encoding);
-      res.setHeader('Vary', 'Accept-Encoding');
+      res.append('Vary', 'Accept-Encoding');
       res.setHeader('Content-Length', String(compressed.length));
       return origSend(compressed);
     } catch {
@@ -1331,30 +1375,41 @@ function getAdminSessionFromRequest(req: express.Request): { token: string; sess
 }
 
 function isSameOriginOrCustomHeader(req: express.Request): boolean {
-  const customHeader = String(req.headers['x-requested-with'] || '');
-  if (customHeader === 'SpinelAdminPortal') {
-    return true;
-  }
-
   const expectedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
     .split(',')[0]
     .trim()
     .toLowerCase();
   const origin = String(req.headers.origin || '').trim();
+  const customHeader = String(req.headers['x-requested-with'] || '');
+
   if (origin) {
     try {
-      const originHost = new URL(origin).host.toLowerCase();
-      return originHost === expectedHost;
+      const originUrl = new URL(origin);
+      const originHost = originUrl.host.toLowerCase();
+      if (originHost === expectedHost) {
+        return true;
+      }
+      if (isAllowedAdminPortalOrigin(origin) && customHeader === 'SpinelAdminPortal') {
+        return true;
+      }
+      return false;
     } catch {
       return false;
     }
   }
 
+  if (customHeader === 'SpinelAdminPortal') {
+    return true;
+  }
+
   const referer = String(req.headers.referer || '').trim();
   if (referer) {
     try {
-      const refHost = new URL(referer).host.toLowerCase();
-      return refHost === expectedHost;
+      const refUrl = new URL(referer);
+      if (refUrl.host.toLowerCase() === expectedHost) {
+        return true;
+      }
+      return isAllowedAdminPortalOrigin(refUrl.origin);
     } catch {
       return false;
     }
@@ -1498,13 +1553,13 @@ app.get('/api/products', (req, res) => {
       const acceptEnc = String(req.headers['accept-encoding'] || '');
       if (acceptEnc.includes('br') && cached.brBuf) {
         res.setHeader('Content-Encoding', 'br');
-        res.setHeader('Vary', 'Accept-Encoding');
+        res.append('Vary', 'Accept-Encoding');
         res.setHeader('Content-Length', String(cached.brBuf.length));
         return res.status(200).end(cached.brBuf);
       }
       if (acceptEnc.includes('gzip') && cached.gzipBuf) {
         res.setHeader('Content-Encoding', 'gzip');
-        res.setHeader('Vary', 'Accept-Encoding');
+        res.append('Vary', 'Accept-Encoding');
         res.setHeader('Content-Length', String(cached.gzipBuf.length));
         return res.status(200).end(cached.gzipBuf);
       }
@@ -1614,13 +1669,13 @@ app.get('/api/products', (req, res) => {
   const acceptEnc = String(req.headers['accept-encoding'] || '');
   if (acceptEnc.includes('br') && brBuf) {
     res.setHeader('Content-Encoding', 'br');
-    res.setHeader('Vary', 'Accept-Encoding');
+    res.append('Vary', 'Accept-Encoding');
     res.setHeader('Content-Length', String(brBuf.length));
     return res.status(200).end(brBuf);
   }
   if (acceptEnc.includes('gzip') && gzipBuf) {
     res.setHeader('Content-Encoding', 'gzip');
-    res.setHeader('Vary', 'Accept-Encoding');
+    res.append('Vary', 'Accept-Encoding');
     res.setHeader('Content-Length', String(gzipBuf.length));
     return res.status(200).end(gzipBuf);
   }
