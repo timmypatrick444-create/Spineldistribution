@@ -42,7 +42,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [minRating, setMinRating] = useState<number>(0);
-  const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc' | 'rating' | 'newest'>('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -57,7 +56,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   // Reset pagination to page 1 whenever search, category, or filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedCategory, selectedSubcategory, searchQuery, selectedBrand, minPrice, maxPrice, minRating, inStockOnly, sortBy]);
+  }, [selectedCategory, selectedSubcategory, searchQuery, selectedBrand, minPrice, maxPrice, minRating, sortBy]);
 
   // Focus management and Escape key handling for mobile filter drawer
   useEffect(() => {
@@ -131,9 +130,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       // Rating
       if (minRating > 0 && p.rating < minRating) return false;
 
-      // In Stock
-      if (inStockOnly && p.stock <= 0) return false;
-
       return true;
     }).sort((a, b) => {
       if (sortBy === 'price_asc') return a.priceUSD - b.priceUSD;
@@ -154,7 +150,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
     minPrice,
     maxPrice,
     minRating,
-    inStockOnly,
     sortBy
   ]);
 
@@ -178,7 +173,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
     setMinPrice('');
     setMaxPrice('');
     setMinRating(0);
-    setInStockOnly(false);
     onSelectCategory(undefined, undefined);
   };
 
@@ -277,7 +271,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         <aside aria-label="Product Filters" className="hidden md:block w-52 lg:w-60 xl:w-64 shrink-0 space-y-5 text-sm">
           
           {/* Active Filter Clear */}
-          {(selectedCategory || selectedSubcategory || selectedBrand !== 'All' || minRating > 0 || inStockOnly || minPrice || maxPrice) && (
+          {(selectedCategory || selectedSubcategory || selectedBrand !== 'All' || minRating > 0 || minPrice || maxPrice) && (
             <div className="bg-amber-50 border border-amber-200 p-3 rounded flex items-center justify-between text-xs">
               <span className="text-amber-900 font-medium">Filters Applied</span>
               <button
@@ -417,19 +411,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             </div>
           </div>
 
-          {/* 5. In Stock Filter */}
-          <div className="border-t border-gray-200 pt-4">
-            <label className="flex items-center gap-2 py-1 cursor-pointer text-xs text-gray-700">
-              <input
-                type="checkbox"
-                checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
-                className="rounded text-[#e77600] focus:ring-[#e77600]"
-              />
-              <span>In Stock Only</span>
-            </label>
-          </div>
-
         </aside>
 
         {/* PRODUCT LISTING GRID: 5 per row (2xl:grid-cols-5), 50 per page */}
@@ -526,21 +507,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                       {/* Pricing */}
                       <div className="mb-2">
                         {prod.priceUSD && prod.priceUSD > 0 ? (
-                          <>
-                            <div className="text-base sm:text-lg font-bold text-gray-900 flex items-baseline gap-1 flex-wrap">
-                              <span>{formatPrice(prod.priceUSD)}</span>
-                            </div>
-
-                            <div className="text-[10px] sm:text-[11px] text-gray-600 mt-0.5">
-                              {prod.stock > 10 ? (
-                                <span className="text-green-700 font-medium">In Stock</span>
-                              ) : prod.stock > 0 ? (
-                                <span className="text-amber-800 font-medium">Only {prod.stock} left</span>
-                              ) : (
-                                <span className="text-red-700 font-medium">Temporarily out of stock</span>
-                              )}
-                            </div>
-                          </>
+                          <div className="text-base sm:text-lg font-bold text-gray-900 flex items-baseline gap-1 flex-wrap">
+                            <span>{formatPrice(prod.priceUSD)}</span>
+                          </div>
                         ) : (
                           <div className="py-0.5">
                             <span className="inline-block bg-amber-100 text-amber-950 text-[11px] font-bold px-2 py-0.5 rounded border border-amber-300">
@@ -770,19 +739,6 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* In Stock */}
-            <div className="border-t border-gray-200 pt-3">
-              <label className="flex items-center gap-2 py-1.5 cursor-pointer text-xs text-gray-800">
-                <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="rounded text-[#e77600]"
-                />
-                <span>In Stock Only</span>
-              </label>
             </div>
 
             <div className="flex gap-2 pt-2">

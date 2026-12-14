@@ -1313,7 +1313,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <th className="py-3 px-4">Product Name</th>
                       <th className="py-3 px-4">Category / Subcategory</th>
                       <th className="py-3 px-4">Price (USD / NGN)</th>
-                      <th className="py-3 px-4">Stock</th>
                       <th className="py-3 px-4">Actions</th>
                     </tr>
                   </thead>
@@ -1353,11 +1352,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           )}
                         </td>
                         <td className="py-2.5 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${prod.stock > 10 ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
-                            {prod.stock} units
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-4">
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -1382,7 +1376,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                     {filteredProducts.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="py-12 text-center text-slate-400">
+                        <td colSpan={6} className="py-12 text-center text-slate-400">
                           <Package size={32} className="mx-auto mb-2 text-slate-600" />
                           <p className="font-semibold text-slate-300">Catalog is currently empty</p>
                           <p className="text-[11px] text-slate-500 mt-1">
@@ -2524,9 +2518,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Price USD and Stock */}
+              {/* Price USD */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+                <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-400 font-medium">Price (USD) *</label>
                     <span className="text-[10px] text-green-400 font-mono">
@@ -2540,18 +2534,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     required
                     value={editFormData.priceUSD}
                     onChange={e => setEditFormData(prev => ({ ...prev, priceUSD: e.target.value }))}
-                    className="w-full bg-[#0f172a] border border-slate-700 rounded-lg p-2.5 text-white font-mono outline-none focus:border-amber-500 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-400 font-medium mb-1">Available Stock (Units) *</label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    required
-                    value={editFormData.stock}
-                    onChange={e => setEditFormData(prev => ({ ...prev, stock: e.target.value }))}
                     className="w-full bg-[#0f172a] border border-slate-700 rounded-lg p-2.5 text-white font-mono outline-none focus:border-amber-500 text-xs"
                   />
                 </div>

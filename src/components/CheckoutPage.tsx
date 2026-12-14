@@ -451,10 +451,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               <span>Items ({cart.length}):</span>
               <span className="font-semibold">{formatPrice(subtotalUSD)}</span>
             </div>
-            <div className="flex justify-between">
-              <span>Shipping &amp; Handling:</span>
-              <span className="text-emerald-700 font-bold">FREE</span>
-            </div>
           </div>
 
           <div className="border-t border-gray-200 pt-3">

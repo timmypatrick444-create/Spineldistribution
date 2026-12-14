@@ -230,7 +230,7 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-amber-800 mt-1">
-                  The Paystack transaction was not completed or is awaiting authorization. Your equipment stock reservation is held for 48 hours under Order #{currentOrder.orderNumber}.
+                  The Paystack transaction was not completed or is awaiting authorization. Your order reservation is held for 48 hours under Order #{currentOrder.orderNumber}.
                 </p>
               </div>
             </div>
@@ -348,24 +348,10 @@ export const InvoicePage: React.FC<InvoicePageProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1">
                 <span className="text-gray-500">Transaction Ref:</span>
                 <span className="font-mono text-gray-800 text-[11px] break-all">
                   {currentOrder.paymentReference || 'Unassigned (Pending)'}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1 border-b border-gray-200/60">
-                <span className="text-gray-500">Shipping &amp; Handling:</span>
-                <span className="font-semibold text-emerald-700">
-                  FREE (Enterprise Dispatch)
-                </span>
-              </div>
-
-              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 py-1">
-                <span className="text-gray-500">Estimated Delivery:</span>
-                <span className="font-semibold text-gray-900">
-                  {new Date(currentOrder.estimatedDelivery).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
               </div>
             </div>

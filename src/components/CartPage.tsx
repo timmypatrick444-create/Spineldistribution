@@ -4,8 +4,6 @@ import {
   Plus, 
   Minus, 
   ArrowRight, 
-  ShieldCheck, 
-  Truck, 
   Lock, 
   Star, 
   Sparkles,
@@ -33,8 +31,6 @@ export const CartPage: React.FC<CartPageProps> = ({
 }) => {
   const { cart, removeFromCart, updateQuantity, clearCart, addToCart, totalItemsCount, subtotalUSD, subtotalNGN } = useCart();
   const { currency, formatPrice } = useCurrency();
-
-  const isFreeDelivery = subtotalUSD > 500;
 
   // Dynamically randomize and pick fresh recommendations each time Cart is visited so user never sees the same items
   const [recommendations, setRecommendations] = useState<Product[]>(() => {
@@ -131,15 +127,6 @@ export const CartPage: React.FC<CartPageProps> = ({
                       >
                         {item.product.name}
                       </h2>
-
-                      {/* Stock status */}
-                      <div className="text-xs">
-                        {item.product.stock > 0 ? (
-                          <span className="text-emerald-700 font-semibold">In Stock • Ready for dispatch</span>
-                        ) : (
-                          <span className="text-amber-700 font-semibold">Backorder / Lead Time 3-5 Days</span>
-                        )}
-                      </div>
 
                       {/* Quantity & Delete Controls */}
                       <div className="flex items-center gap-3.5 pt-1 flex-wrap">
@@ -238,17 +225,6 @@ export const CartPage: React.FC<CartPageProps> = ({
         {cart.length > 0 && (
           <div className="lg:col-span-4 xl:col-span-3 bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-xs space-y-4">
             
-            {/* Enterprise Delivery Banner */}
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-lg flex items-start gap-2.5">
-              <ShieldCheck size={18} className="text-emerald-700 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-bold text-xs sm:text-sm">FREE Shipping &amp; Handling on All Orders</span>
-                <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                  Shipping &amp; handling for all products is completely free. Only the equipment price is paid, with zero additional charges.
-                </p>
-              </div>
-            </div>
-
             {/* Subtotal */}
             <div>
               <div className="text-xs font-medium text-gray-500">
@@ -293,16 +269,8 @@ export const CartPage: React.FC<CartPageProps> = ({
               <ArrowRight size={15} />
             </button>
 
-            {/* Trust and warranty badges */}
+            {/* Checkout Security Notice */}
             <div className="border-t border-gray-200 pt-4 space-y-2.5 text-xs text-gray-600">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck size={16} className="text-blue-700 shrink-0" />
-                <span>3-Year Direct Manufacturer Replacement Warranty</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Truck size={16} className="text-emerald-700 shrink-0" />
-                <span>Direct Dispatch from Lagos Hub &amp; Global Depots</span>
-              </div>
               <div className="flex items-center gap-2.5">
                 <Lock size={16} className="text-gray-700 shrink-0" />
                 <span>Encrypted Paystack Enterprise Checkout</span>

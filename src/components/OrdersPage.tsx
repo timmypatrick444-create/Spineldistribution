@@ -381,7 +381,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                     </div>
 
                     <div>
-                      <span className="block text-xs sm:text-sm uppercase tracking-wider text-gray-500 font-bold mb-1">Total (Free Shipping)</span>
+                      <span className="block text-xs sm:text-sm uppercase tracking-wider text-gray-500 font-bold mb-1">Total</span>
                       <span className="font-extrabold text-gray-900 text-base sm:text-2xl">
                         {formatPrice(order.subtotalUSD ?? order.totalUSD)}
                       </span>

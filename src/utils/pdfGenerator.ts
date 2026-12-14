@@ -218,8 +218,7 @@ export async function downloadInvoicePDF(order: Order) {
     `Issue Date: ${formatInvoiceDate(order.createdAt)}`,
     `Payment Status: ${displayStatus}`,
     `Payment Gateway: ${order.paymentMethod === 'paystack' ? 'Paystack Live Gateway' : order.paymentMethod.toUpperCase()}`,
-    order.paymentReference ? `Transaction Ref: ${order.paymentReference}` : 'Transaction Ref: Unassigned (Pending)',
-    `Shipping & Handling: 100% FREE (Enterprise Dispatch)`
+    order.paymentReference ? `Transaction Ref: ${order.paymentReference}` : 'Transaction Ref: Unassigned (Pending)'
   ].filter(Boolean);
 
   let ordY = y;
@@ -363,12 +362,6 @@ export async function downloadInvoicePDF(order: Order) {
 
   doc.text('Subtotal (USD):', summaryX, y);
   doc.text(`$${order.subtotalUSD.toFixed(2)}`, pageWidth - margin, y, { align: 'right' });
-  y += 5.5;
-
-  doc.text('Shipping & Handling:', summaryX, y);
-  doc.setTextColor(22, 101, 52); // emerald green
-  doc.setFont('helvetica', 'bold');
-  doc.text('FREE (100% Waived)', pageWidth - margin, y, { align: 'right' });
   y += 6.5;
 
   // Grand Total in USD and NGN - Total is strictly equal to Subtotal
@@ -395,9 +388,7 @@ export async function downloadInvoicePDF(order: Order) {
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 116, 139);
-  doc.text('Thank you for choosing SPINEL DISTRIBUTION. For support or warranty claims, contact sales@spineldistribution.com', margin, y);
-  y += 4;
-  doc.text('All products carry official international manufacturer warranties. Commercial return window is 30 days from dispatch.', margin, y);
+  doc.text('Thank you for choosing SPINEL DISTRIBUTION. For support, contact sales@spineldistribution.com', margin, y);
 
   // Save PDF
   doc.save(`Spinel_Invoice_${order.orderNumber}.pdf`);
@@ -521,7 +512,6 @@ export async function downloadQuotationPDF(quote: SubmittedQuote) {
   const projectInfo = [
     `Timeline: ${quote.projectTimeline || 'Standard (1-2 weeks)'}`,
     `Preferred Currency: ${quote.currency || 'USD'}`,
-    `Shipping & Handling: FREE (Enterprise Dispatch Included)`,
     `On-Site Installation: ${quote.needsInstallation ? 'YES (Deployment Engineers Required)' : 'NO (Supply Only)'}`,
     `Partner Tier Discount: ${quote.needsPartnerDiscount ? 'YES (Volume / Partner Tier Requested)' : 'Standard Wholesale'}`
   ];
@@ -667,9 +657,7 @@ export async function downloadQuotationPDF(quote: SubmittedQuote) {
   doc.setTextColor(100, 116, 139);
   const terms = [
     '1. Quotation Validity: Official proforma quotations derived from this RFQ remain valid for 14 calendar days.',
-    '2. Exchange Rate Benchmark: International prices pegged to USD and settled in NGN or USD via official bank wire.',
-    '3. Manufacturer Warranty: All enterprise items are covered by standard 1 to 3-year OEM manufacturer replacement warranties.',
-    '4. Logistics & Clearance: 100% Free Door-to-Door enterprise delivery with technical inspection certificate provided upon dispatch.'
+    '2. Exchange Rate Benchmark: International prices pegged to USD and settled in NGN or USD via official bank wire.'
   ];
   for (const term of terms) {
     doc.text(term, margin, y);

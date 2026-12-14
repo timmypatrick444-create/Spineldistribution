@@ -1,18 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Star, 
-  ShieldCheck, 
-  Truck, 
-  RotateCcw, 
   Lock, 
-  MapPin, 
   Check, 
   ChevronRight,
-  Share2,
-  Heart,
   ArrowRight,
-  PackageCheck,
-  CheckCircle2,
   Sparkles
 } from 'lucide-react';
 import { Product } from '../types';
@@ -208,11 +200,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="text-3xl sm:text-4xl font-extrabold text-[#b12704] flex items-baseline gap-2.5 flex-wrap">
                   <span>{formatPrice(product.priceUSD)}</span>
                 </div>
-
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 pt-1">
-                  <Truck size={16} className="text-emerald-700" />
-                  <span className="font-medium text-emerald-800">FREE Expedited Enterprise Dispatch Available</span>
-                </div>
               </>
             ) : (
               <div className="space-y-3 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
@@ -244,21 +231,27 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           {/* Technical Specifications Table */}
-          {product.specs && Object.keys(product.specs).length > 0 && (
-            <div className="border border-gray-200 rounded-lg overflow-hidden text-xs sm:text-sm">
-              <div className="bg-gray-100 px-4 py-2.5 font-bold text-gray-800 border-b border-gray-200">
-                Technical Specifications
+          {(() => {
+            const visibleSpecs = product.specs
+              ? Object.entries(product.specs).filter(([key]) => !/\b(warranty|shipping|stock)\b/i.test(key))
+              : [];
+            if (visibleSpecs.length === 0) return null;
+            return (
+              <div className="border border-gray-200 rounded-lg overflow-hidden text-xs sm:text-sm">
+                <div className="bg-gray-100 px-4 py-2.5 font-bold text-gray-800 border-b border-gray-200">
+                  Technical Specifications
+                </div>
+                <div className="divide-y divide-gray-100">
+                  {visibleSpecs.map(([key, val]) => (
+                    <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 px-3 sm:px-4 py-2.5">
+                      <span className="font-semibold text-gray-600 break-words">{key}</span>
+                      <span className="sm:col-span-2 text-gray-900 font-medium break-words">{val}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="divide-y divide-gray-100">
-                {Object.entries(product.specs).map(([key, val]) => (
-                  <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 px-3 sm:px-4 py-2.5">
-                    <span className="font-semibold text-gray-600 break-words">{key}</span>
-                    <span className="sm:col-span-2 text-gray-900 font-medium break-words">{val}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* About This Item Feature Bullets */}
           {product.features && product.features.length > 0 && (
@@ -287,32 +280,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
             </div>
 
-            {/* Delivery Info */}
-            <div className="text-xs sm:text-sm text-gray-700 space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <Truck size={16} className="text-emerald-700" />
-                <span className="font-bold text-emerald-800">FREE Shipping &amp; Handling</span>
-                <span className="text-xs text-gray-500">• Direct Enterprise Dispatch</span>
-              </div>
-              <div className="flex items-center gap-1 text-gray-600 text-xs">
-                <ShieldCheck size={14} className="text-emerald-600" />
-                <span>Genuine Manufacturer Warranty Safeguard</span>
-              </div>
-            </div>
-
-            {/* Stock Availability */}
-            <div>
-              {product.stock > 10 ? (
-                <div className="text-base font-bold text-green-700">In Stock</div>
-              ) : product.stock > 0 ? (
-                <div className="text-sm font-bold text-amber-700">
-                  Only {product.stock} units available - order soon.
-                </div>
-              ) : (
-                <div className="text-sm font-bold text-red-700">Temporarily out of stock</div>
-              )}
-            </div>
-
             {/* Quantity Selector */}
             <div className="flex items-center gap-3">
               <label htmlFor="qty" className="font-semibold text-gray-700">Quantity:</label>
@@ -322,7 +289,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 onChange={(e) => setQuantity(parseInt(e.target.value, 10))}
                 className="bg-gray-50 border border-gray-300 rounded-md px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-[#e77600] cursor-pointer"
               >
-                {[...Array(Math.min(10, Math.max(1, product.stock)))].map((_, i) => (
+                {[...Array(10)].map((_, i) => (
                   <option key={i + 1} value={i + 1}>
                     {i + 1}
                   </option>
@@ -378,16 +345,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {/* Buy Box Metadata Table */}
             <div className="border-t border-gray-200 pt-3.5 space-y-2 text-xs text-gray-600">
               <div className="flex justify-between">
-                <span>Ships from</span>
-                <span className="font-medium text-gray-900">Spinel Distribution</span>
-              </div>
-              <div className="flex justify-between">
                 <span>Sold by</span>
                 <span className="font-medium text-gray-900">Spinel Distribution Global</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Warranty</span>
-                <span className="font-medium text-gray-900">3-Year Enterprise Replacement</span>
               </div>
               <div className="flex justify-between">
                 <span>Payment</span>
