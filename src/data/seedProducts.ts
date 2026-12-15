@@ -36408,38 +36408,34 @@ export const SEED_PRODUCTS: Product[] = [
     "id": "prod-axis-sp-vs-1030",
     "sku": "SP-VS-1030",
     "name": "AXIS P1265 Mk II Modular Pinhole Camera 10 pcs",
-    "description": "This is a bulk pack of 10x P1265 Mk II pinhole cameras.  AXIS P1265 Mk II is a modular pinhole camera with Deep Learning modular capabilities. It has on a small-sized main unit and an AXIS FA1125 Pinhole Sensor Unit which are designed for extremely discreet indoor installations. The camera provides HDTV 1080p resolution, 91° horizontal FoV and WDR - Forensic Capture. Supports multiple streams in H.264, H265 and Motion JPEG, Axis’ Zipstream technology for lower bandwidth and storage needs, and edge storage using microSD card. The main unit is powered with PoE. The sensor unit has a built in connector with a detachable cable (8 m/26 ft.) for easy installation and maintenance. It comes with metal nuts for the installation.",
-    "priceUSD": 4586.4,
+    "description": "This is a bulk pack of 10x P1265 Mk II pinhole cameras. AXIS P1265 Mk II is a modular pinhole camera with Deep Learning modular capabilities. It has on a small-sized main unit and an AXIS FA1125 Pinhole Sensor Unit which are designed for extremely discreet indoor installations. The camera provides HDTV 1080p resolution, 91° horizontal FoV and WDR - Forensic Capture. Supports multiple streams in H.264, H265 and Motion JPEG, Axis’ Zipstream technology for lower bandwidth and storage needs, and edge storage using microSD card. The main unit is powered with PoE. The sensor unit has a built in connector with a detachable cable (8 m/26 ft.) for easy installation and maintenance. It comes with metal nuts for the installation.",
+    "priceUSD": 4718,
     "category": "Video Surveillance & Cameras",
     "subcategory": "Network Cameras",
     "brand": "Axis",
     "rating": 4.8,
     "reviewCount": 40,
-    "stock": 346,
     "images": [
-      "https://avoweb1.s3-us-west-2.amazonaws.com/Prod/PRODUCT%20MARKETING/Sarix%20Enhanced%20Duo/Sarix-Enh-Duo-500x500%20%282%29.png"
+      "https://res.cloudinary.com/bmv4hvtk/image/upload/v1797345499/SP-VS-1030.webp"
     ],
     "specs": {
-      "Feature_1": "This is a bulk pack of 10x P1265 Mk II pinhole cameras",
-      "Feature_2": "AXIS P1265 Mk II is a modular pinhole camera with Deep Learning modular capabilities",
-      "Feature_3": "It has on a small-sized main unit and an AXIS FA1125 Pinhole Sensor Unit which are designed for extremely discreet indoor installations",
-      "Feature_4": "The camera provides HDTV 1080p resolution, 91° horizontal FoV and WDR - Forensic Capture",
-      "Feature_5": "Supports multiple streams in H.264, H265 and Motion JPEG, Axis’ Zipstream technology for lower bandwidth and storage needs, and edge storage using microSD card",
-      "Feature_6": "The main unit is powered with PoE",
-      "Feature_7": "The sensor unit has a built in connector with a detachable cable (8 m/26 ft",
-      "Feature_8": ") for easy installation and maintenance",
-      "Feature_9": "It comes with metal nuts for the installation",
-      "Feature_10": "AXIS P1265 Mk II Modular Pinhole Camera 10 pcs"
+      "Specification 1": "Deep Learning modular capabilities",
+      "Specification 2": "AXIS FA1125 Pinhole Sensor Unit",
+      "Specification 3": "HDTV 1080p resolution",
+      "Specification 4": "91° horizontal FoV and WDR - Forensic Capture",
+      "Specification 5": "Built in connector with a detachable cable (8 m/26 ft)"
     },
     "features": [
-      "Official Axis High-Reliability Surveillance Hardware",
-      "Spinel Distribution Authorized Commercial Warranty",
-      "Discreet Modular Installation with Deep Learning Edge Analytics"
+      "Deep Learning modular capabilities",
+      "AXIS FA1125 Pinhole Sensor Unit",
+      "HDTV 1080p resolution",
+      "91° horizontal FoV and WDR - Forensic Capture",
+      "Built in connector with a detachable cable (8 m/26 ft)"
     ],
     "isChoice": true,
     "isBestSeller": true,
     "featured": true,
-    "createdAt": "2026-09-11T19:06:17.598Z"
+    "createdAt": "2026-12-15T00:00:00.000Z"
   },
   {
     "id": "prod-axis-sp-vs-1031",
