@@ -77,7 +77,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     category: string;
     subcategory: string;
     priceUSD: string;
-    stock: string;
     description: string;
     imageUrl: string;
     featuresText: string;
@@ -91,7 +90,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     category: '',
     subcategory: '',
     priceUSD: '0',
-    stock: '0',
     description: '',
     imageUrl: '',
     featuresText: '',
@@ -605,7 +603,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       category: prod.category || 'Video Surveillance & Cameras',
       subcategory: prod.subcategory || '',
       priceUSD: (prod.priceUSD ?? 0).toString(),
-      stock: (prod.stock ?? 0).toString(),
       description: prod.description || '',
       imageUrl: (prod.images && prod.images[0]) || '',
       featuresText: Array.isArray(prod.features) ? prod.features.join('\n') : '',
@@ -621,7 +618,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!editingProduct) return;
 
     const parsedPrice = parseFloat(editFormData.priceUSD);
-    const parsedStock = parseInt(editFormData.stock, 10);
 
     const updatedPayload = {
       name: editFormData.name.trim(),
@@ -630,7 +626,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       category: editFormData.category.trim(),
       subcategory: editFormData.subcategory.trim(),
       priceUSD: isNaN(parsedPrice) ? 0 : parsedPrice,
-      stock: isNaN(parsedStock) ? 0 : parsedStock,
       description: editFormData.description.trim(),
       images: editFormData.imageUrl.trim() ? [editFormData.imageUrl.trim(), ...(editingProduct.images?.slice(1) || [])] : editingProduct.images,
       features: editFormData.featuresText.split('\n').map(f => f.trim()).filter(Boolean),
@@ -855,7 +850,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="text-left">
                 <div className="leading-tight">Master Inventory</div>
                 <div className={`text-[10px] ${activeTab === 'inventory' ? 'text-slate-900/80 font-normal' : 'text-slate-400 font-normal'}`}>
-                  Catalog &amp; Stock
+                  Product Catalog
                 </div>
               </div>
             </div>
@@ -1796,7 +1791,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     rows={6}
                     value={pastedCSV}
                     onChange={(e) => setPastedCSV(e.target.value)}
-                    placeholder="sku,name,category,subcategory,priceUSD,stock,description&#10;SPN-CAM-001,Axis 4K AI Dome Camera,Video Surveillance & Cameras,Dome Cameras,249.99,50,Industrial camera...&#10;SPN-NVR-002,Hikvision 64-Ch Enterprise NVR,Video Management & Recording,NVRs,,25,Leave price blank for Quote Request..."
+                    placeholder="sku,name,category,subcategory,priceUSD,description&#10;SPN-CAM-001,Axis 4K AI Dome Camera,Video Surveillance & Cameras,Dome Cameras,249.99,Industrial camera...&#10;SPN-NVR-002,Hikvision 64-Ch Enterprise NVR,Video Management & Recording,NVRs,,Leave price blank for Quote Request..."
                     className="w-full bg-[#0f172a] border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500"
                   />
                 </div>

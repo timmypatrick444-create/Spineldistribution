@@ -2550,13 +2550,11 @@ app.post('/api/products/batch', requireAdmin, (req, res) => {
       sku: String(item.sku || validId).trim(),
       description: String(item.description || item.name || '').trim(),
       priceUSD: typeof item.priceUSD === 'number' ? item.priceUSD : parseFloat(String(item.priceUSD || '0')) || 0,
-      stock: typeof item.stock === 'number' ? item.stock : parseInt(String(item.stock || '0'), 10) || 0,
       images: Array.isArray(item.images) && item.images.length > 0 ? item.images : ['https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80'],
       rating: typeof item.rating === 'number' ? item.rating : 4.5,
       reviewCount: typeof item.reviewCount === 'number' ? item.reviewCount : 10,
       specs: item.specs || {},
-      features: Array.isArray(item.features) ? item.features : ['Industrial Grade Quality', 'Spinel Guaranteed Warranty'],
-      inStock: item.stock !== undefined ? item.stock > 0 : true,
+      features: Array.isArray(item.features) ? item.features : ['Industrial Grade Quality'],
       createdAt: item.createdAt || new Date().toISOString()
     };
 

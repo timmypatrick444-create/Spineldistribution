@@ -9,7 +9,7 @@ export interface Product {
   brand: string;
   rating: number;
   reviewCount: number;
-  stock: number;
+  stock?: number;
   images: string[];
   specs: Record<string, string>;
   features: string[];

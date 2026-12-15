@@ -16,7 +16,6 @@ export interface RawProductRow {
   category?: string;
   subcategory?: string;
   brand?: string;
-  stock?: string | number;
   rating?: string | number;
   reviewCount?: string | number;
   images?: string;
@@ -234,10 +233,6 @@ export function convertRowToProduct(row: RawProductRow, index: number, sheetName
     }
   }
 
-  const rawStock = row.stock ?? row.stockquantity ?? row.qty ?? row.quantity;
-  let stock = typeof rawStock === 'number' ? rawStock : parseInt(String(rawStock ?? '50').replace(/[^0-9]/g, ''), 10);
-  if (isNaN(stock) || stock < 0) stock = 50;
-
   const rawSku = row.sku || row.partnumber || row.partno || row.modelnumber || row.code;
   const sku = String(rawSku || `SPN-${category.slice(0, 3).toUpperCase()}-${Date.now().toString(36).slice(-4).toUpperCase()}-${index + 1}`).trim();
   const rawDesc = row.description || row.desc || row.details || row.summary;
@@ -301,7 +296,7 @@ export function convertRowToProduct(row: RawProductRow, index: number, sheetName
     features.push(
       `Official ${brand} Industrial & Enterprise Grade Hardware`,
       'Engineered for 24/7 Mission-Critical Operations',
-      'Spinel Distribution Authorized Partner Warranty & Support'
+      'Spinel Distribution Authorized Partner Support'
     );
   }
 
@@ -319,7 +314,6 @@ export function convertRowToProduct(row: RawProductRow, index: number, sheetName
     brand,
     rating: parseFloat((4.7 + ((index % 4) * 0.1)).toFixed(1)),
     reviewCount: 18 + ((index * 7) % 65),
-    stock,
     images,
     specs,
     features,
@@ -475,8 +469,7 @@ export function generateSampleCSV(): string {
       priceUSD: priceUSD,
       category: cat.name,
       subcategory: cat.subcategories[0],
-      stock: 100,
-      specs: 'Input:100-240V;Warranty:3 Years;Certification:CE/FCC/UL',
+      specs: 'Input:100-240V;Certification:CE/FCC/UL',
       images: CATEGORY_IMAGE_MAP[cat.name] || 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80'
     };
   });
@@ -498,7 +491,6 @@ export function generateSampleExcelBlob(): Blob {
         'Price USD (Leave blank or 0 for Quote)': priceVal,
         'Category': cat.name,
         'Subcategory': sub,
-        'Stock Quantity': 75,
         'Specifications': 'Standard:IEC;Operating Temp:-20C to +60C;Protection:IP67',
         'Image URL': CATEGORY_IMAGE_MAP[cat.name] || ''
       };
