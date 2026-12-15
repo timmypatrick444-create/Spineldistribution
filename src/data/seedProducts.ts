@@ -27501,41 +27501,39 @@ export const SEED_PRODUCTS: Product[] = [
     "createdAt": "2026-09-10T20:17:05.473Z"
   },
   {
-    "id": "prod-axis-sp-vs-1045",
-    "sku": "SP-VS-1045",
+    "id": "prod-sp-vs-1045-canon-vb-h47b",
+    "sku": "SP-VS-1045-CANON-VB-H47B",
     "name": "CANON NETWORK CAMERA VB-H47B",
-    "description": "BLACK VERSION Indoor PTZ network camera with 340⁰ rotation. 20x optical zoom, auto focus, and day/night switching. Multiple H.264, H.265 and Motion JPEG streams; max Full HD 1080p resolution at 60fps. Smart Shade Control - dynamic contrast. Built-in video & audio intelligent analytic functions. Powered by PoE and 12V DC. Power supply not included. Two way audio, Input/Output ports and SD/SDHC/SDXC Memory Card slot for Edge storage.",
+    "description": "BLACK VERSION Indoor PTZ network camera with 340° rotation. 20x optical zoom, auto focus, and day/night switching. Multiple H.264, H.265 and Motion JPEG streams; max Full HD 1080p resolution at 60fps. Smart Shade Control - dynamic contrast. Built-in video & audio intelligent analytic functions. Powered by PoE and 12V DC. Power supply not included. Two way audio, Input/Output ports and SD/SDHC/SDXC Memory Card slot for Edge storage.",
     "priceUSD": 2914.8,
     "category": "Video Surveillance & Cameras",
     "subcategory": "Network Cameras",
-    "brand": "Axis",
+    "brand": "Canon",
     "rating": 4.9,
     "reviewCount": 23,
-    "stock": 634,
     "images": [
-      "https://avoweb1.s3-us-west-2.amazonaws.com/Prod/PRODUCT%20MARKETING/Sarix%20Enhanced%20Duo/Sarix-Enh-Duo-500x500%20%282%29.png"
+      "https://res.cloudinary.com/bmv4hvtk/image/upload/v1797335579/SP-VS-1045-CANON-VB-H47B.webp"
     ],
     "specs": {
-      "Feature_1": "BLACK VERSION Indoor PTZ network camera with 340⁰ rotation",
-      "Feature_2": "20x optical zoom, auto focus, and day/night switching",
-      "Feature_3": "Multiple H.264, H.265 and Motion JPEG streams",
-      "Feature_4": "max Full HD 1080p resolution at 60fps",
-      "Feature_5": "Smart Shade Control - dynamic contrast",
-      "Feature_6": "Built-in video & audio intelligent analytic functions",
-      "Feature_7": "Powered by PoE and 12V DC",
-      "Feature_8": "Power supply not included",
-      "Feature_9": "Two way audio, Input/Output ports and SD/SDHC/SDXC Memory Card slot for Edge storage",
-      "Feature_10": "CANON NETWORK CAMERA VB-H47B"
+      "Specification 1": "BLACK VERSION Indoor PTZ network camera with 340° rotation",
+      "Specification 2": "20x optical zoom, auto focus, and day/night switching",
+      "Specification 3": "Built-in video & audio intelligent analytic functions",
+      "Specification 4": "Two way audio, Input/Output ports and SD/SDHC/SDXC Memory Card slot for Edge storage",
+      "Specification 5": "max Full HD 1080p resolution at 60fps",
+      "Specification 6": "Multiple H.264, H.265 and Motion JPEG streams"
     },
     "features": [
-      "Official Axis Enterprise Optical Surveillance Systems",
-      "Spinel Distribution Authorized Commercial Warranty",
-      "Engineered with Smart Analytics, High Frame-Rate Optics, and Ruggedized Housings"
+      "BLACK VERSION Indoor PTZ network camera with 340° rotation",
+      "20x optical zoom, auto focus, and day/night switching",
+      "Built-in video & audio intelligent analytic functions",
+      "Two way audio, Input/Output ports and SD/SDHC/SDXC Memory Card slot for Edge storage",
+      "max Full HD 1080p resolution at 60fps",
+      "Multiple H.264, H.265 and Motion JPEG streams"
     ],
     "isChoice": true,
     "isBestSeller": true,
     "featured": true,
-    "createdAt": "2026-09-10T20:17:05.473Z"
+    "createdAt": "2026-12-15T00:00:00.000Z"
   },
   {
     "id": "prod-axis-sp-vs-1046",
