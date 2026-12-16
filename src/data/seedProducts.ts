@@ -27428,40 +27428,35 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "prod-axis-sp-vs-1043",
     "sku": "SP-VS-1043",
-    "name": "AXIS F4105-SLRE Dome Sensor 8P",
-    "description": "AXIS F4105-SLRE is a bulk pack of 8x F4105-R SLRE Stainless Steel Dome Sensors.  It is 1080p mini-dome sensor with a Stainless Steel casing (SS 316L). It is NFS/ANSI standard 169 certified for food and beverage processing industry along with catering. AXIS F4105-SLRE has built-in IR lights. It has a default 110° Horizontal Field of View and 2.8mm focal length. AXIS F4105-SLRE uses detachable M12 lenses. Several M12 lenses can be purchased separately offering different types of Horizontal Field of View and Focal Length. AXIS F4105-SLRE is a rugged outdoor mini-dome sensor. It is both IP66 and IP6K9K certified. It can deliver up a 1080p resolution at 30fps (all AXIS F91 main units) or 720p at 180fps (AXIS F9111 main unit only).",
-    "priceUSD": 4264.8,
+    "name": "AXIS F4105-SLRE Dome Sensor 8 pcs",
+    "description": "AXIS F4105-SLRE is a bulk pack of 8x F4105-R SLRE Stainless Steel Dome Sensors. It is 1080p mini-dome sensor with a Stainless Steel casing (SS 316L). It is NFS/ANSI standard 169 certified for food and beverage processing industry along with catering. AXIS F4105-SLRE has built-in IR lights. It has a default 110° Horizontal Field of View and 2.8mm focal length. AXIS F4105-SLRE uses detachable M12 lenses. Several M12 lenses can be purchased separately offering different types of Horizontal Field of View and Focal Length. AXIS F4105-SLRE is a rugged outdoor mini-dome sensor. It is both IP66 and IP6K9K certified. It can deliver up a 1080p resolution at 30fps (all AXIS F91 main units) or 720p at 180fps (AXIS F9111 main unit only).",
+    "priceUSD": 4388,
     "category": "Video Surveillance & Cameras",
     "subcategory": "Dome Cameras",
     "brand": "Axis",
     "rating": 4.9,
     "reviewCount": 18,
-    "stock": 553,
     "images": [
-      "https://avoweb1.s3-us-west-2.amazonaws.com/Prod/PRODUCT%20MARKETING/Sarix%20Enhanced%20Duo/Sarix-Enh-Duo-500x500%20%282%29.png"
+      "https://res.cloudinary.com/bmv4hvtk/image/upload/v1797427479/SP-VS-1043.png"
     ],
     "specs": {
-      "Feature_1": "AXIS F4105-SLRE is a bulk pack of 8x F4105-R SLRE Stainless Steel Dome Sensors",
-      "Feature_2": "It is 1080p mini-dome sensor with a Stainless Steel casing (SS 316L)",
-      "Feature_3": "It is NFS/ANSI standard 169 certified for food and beverage processing industry along with catering",
-      "Feature_4": "AXIS F4105-SLRE has built-in IR lights",
-      "Feature_5": "It has a default 110° Horizontal Field of View and 2.8mm focal length",
-      "Feature_6": "AXIS F4105-SLRE uses detachable M12 lenses",
-      "Feature_7": "Several M12 lenses can be purchased separately offering different types of Horizontal Field of View and Focal Length",
-      "Feature_8": "AXIS F4105-SLRE is a rugged outdoor mini-dome sensor",
-      "Feature_9": "It is both IP66 and IP6K9K certified",
-      "Feature_10": "It can deliver up a 1080p resolution at 30fps (all AXIS F91 main units) or 720p at 180fps (AXIS F9111 main unit only)",
-      "Feature_11": "AXIS F4105-SLRE Dome Sensor 8P"
+      "Specification 1": "Up to 60 fps at 1080p and 180 fps at 720p",
+      "Specification 2": "Rugged sensor unit",
+      "Specification 3": "111° horizontal field of view",
+      "Specification 4": "Exchangeable M12 lenses",
+      "Specification 5": "It is IP6K9K rated"
     },
     "features": [
-      "Official Axis Enterprise Optical Surveillance Systems",
-      "Spinel Distribution Authorized Commercial Warranty",
-      "Engineered with Smart Analytics, High Frame-Rate Optics, and Ruggedized Housings"
+      "Up to 60 fps at 1080p and 180 fps at 720p",
+      "Rugged sensor unit",
+      "111° horizontal field of view",
+      "Exchangeable M12 lenses",
+      "It is IP6K9K rated"
     ],
     "isChoice": true,
     "isBestSeller": true,
     "featured": true,
-    "createdAt": "2026-09-10T20:17:05.472Z"
+    "createdAt": "2026-12-16T00:00:00.000Z"
   },
   {
     "id": "prod-axis-sp-vs-1044",
