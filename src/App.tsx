@@ -37,7 +37,6 @@ import { fetchWithRetry } from './utils/apiRetry';
 import {
   isAdminSubdomainHost,
   isMainProductionStorefrontHost,
-  getAdminSubdomainOrigin,
   getStorefrontOrigin
 } from './utils/portalRouting';
 
@@ -55,17 +54,17 @@ function MainApp() {
   const onAdminSubdomain = isAdminSubdomainHost();
   const onMainStorefront = isMainProductionStorefrontHost();
 
-  // Redirect legacy /admin URLs on the main customer storefront to admin.spineldistribution.com
+  // Redirect /admin and /dashboard URLs on the main customer storefront to the storefront home page
   useEffect(() => {
     if (typeof window === 'undefined' || !onMainStorefront) return;
     const path = window.location.pathname;
-    if (path === '/admin' || path === '/admin/' || path === '/admin/login') {
-      window.location.replace(`${getAdminSubdomainOrigin()}/`);
-    } else if (path === '/admin/dashboard' || path === '/admin/dashboard/' || path === '/dashboard' || path === '/dashboard/') {
-      window.location.replace(`${getAdminSubdomainOrigin()}/dashboard`);
-    } else if (path.startsWith('/admin/')) {
-      const suffix = path.replace(/^\/admin/, '') + window.location.search;
-      window.location.replace(`${getAdminSubdomainOrigin()}${suffix || '/'}`);
+    if (
+      path === '/admin' ||
+      path.startsWith('/admin/') ||
+      path === '/dashboard' ||
+      path.startsWith('/dashboard/')
+    ) {
+      window.location.replace('/');
     }
   }, [onMainStorefront]);
 
@@ -78,6 +77,9 @@ function MainApp() {
           return 'admin-dashboard';
         }
         return 'admin-login';
+      }
+      if (onMainStorefront && (path === '/admin' || path.startsWith('/admin/') || path === '/dashboard' || path.startsWith('/dashboard/'))) {
+        return 'home';
       }
       if (path.startsWith('/product/')) return 'product';
       if (path === '/admin/dashboard' || path === '/dashboard') return 'admin-dashboard';
@@ -261,9 +263,9 @@ function MainApp() {
     const handleLocation = () => {
       const path = window.location.pathname;
 
-      if (onMainStorefront && (path.startsWith('/admin') || path === '/dashboard' || path === '/dashboard/')) {
-        const suffix = path === '/dashboard' || path === '/dashboard/' ? '/dashboard' : path.replace(/^\/admin/, '') || '/';
-        window.location.replace(`${getAdminSubdomainOrigin()}${suffix}`);
+      if (onMainStorefront && (path === '/admin' || path.startsWith('/admin/') || path === '/dashboard' || path.startsWith('/dashboard/'))) {
+        window.history.replaceState({}, '', '/');
+        setCurrentView('home');
         return;
       }
 
@@ -407,7 +409,9 @@ function MainApp() {
     }
 
     if (onMainStorefront && (view === 'admin-login' || view === 'admin-dashboard')) {
-      window.location.href = `${getAdminSubdomainOrigin()}${view === 'admin-dashboard' ? '/dashboard' : '/'}`;
+      window.history.replaceState({}, '', '/');
+      setCurrentView('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 

@@ -3749,17 +3749,15 @@ async function startServer() {
       return res.redirect(301, `https://${hostCtx.rawHost}${req.originalUrl}`);
     }
 
-    // 1. Main customer storefront domain: redirect legacy /admin URLs to dedicated admin subdomain
+    // 1. Main customer storefront domain: redirect /admin and /dashboard URLs back to storefront root (never redirect to admin subdomain)
     if (hostCtx.isProductionStorefront && !hostCtx.isAdminSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
-      if (req.path === '/admin' || req.path === '/admin/' || req.path === '/admin/login') {
-        return res.redirect(301, `https://${hostCtx.configuredAdminHost}/`);
-      }
-      if (req.path === '/admin/dashboard' || req.path === '/admin/dashboard/' || req.path === '/dashboard' || req.path === '/dashboard/') {
-        return res.redirect(301, `https://${hostCtx.configuredAdminHost}/dashboard`);
-      }
-      if (req.path.startsWith('/admin/')) {
-        const suffix = req.originalUrl.replace(/^\/admin/, '');
-        return res.redirect(301, `https://${hostCtx.configuredAdminHost}${suffix || '/'}`);
+      if (
+        req.path === '/admin' ||
+        req.path.startsWith('/admin/') ||
+        req.path === '/dashboard' ||
+        req.path.startsWith('/dashboard/')
+      ) {
+        return res.redirect(301, '/');
       }
     }
 

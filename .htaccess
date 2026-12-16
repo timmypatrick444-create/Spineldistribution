@@ -30,15 +30,12 @@ FileETag None
   RewriteCond %{HTTP:X-Forwarded-SSL} !on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 1.5 Redirect legacy /admin paths on main domain to dedicated admin subdomain
+  # 1.5 Redirect /admin paths on main domain to the storefront root (never redirect to admin subdomain)
   RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
-  RewriteRule ^admin/?$ https://admin.spineldistribution.com/ [L,R=301]
+  RewriteRule ^admin(?:/.*)?$ / [L,R=301]
 
   RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
-  RewriteRule ^admin/dashboard/?$ https://admin.spineldistribution.com/dashboard [L,R=301]
-
-  RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
-  RewriteRule ^admin/(.*)$ https://admin.spineldistribution.com/$1 [L,R=301]
+  RewriteRule ^dashboard(?:/.*)?$ / [L,R=301]
 
   # Canonicalize legacy paths when already on admin subdomain
   RewriteCond %{HTTP_HOST} ^admin\.spineldistribution\.com$ [NC]
