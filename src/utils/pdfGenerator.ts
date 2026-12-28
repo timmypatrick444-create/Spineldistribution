@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { Order, SubmittedQuote } from '../types';
 
-const SPINEL_LOGO_URL = 'https://res.cloudinary.com/bmv4hvtk/image/upload/v1794363298/Spinel_White_Long_Logo_With_Smile.png';
+const SPINEL_LOGO_URL = 'https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png';
 
 export interface LoadedImageInfo {
   dataUrl: string;
@@ -135,16 +135,17 @@ export async function downloadInvoicePDF(order: Order) {
     ...order.items.map(item => loadImageData(item.image))
   ]);
 
-  // Header Banner - Height 32mm for high-impact enterprise visual
+  // Header Banner - Height 38mm for prominent logo visibility
+  const bannerHeight = 38;
   doc.setFillColor(19, 25, 33); // Dark navy #131921
-  doc.rect(0, 0, pageWidth, 32, 'F');
+  doc.rect(0, 0, pageWidth, bannerHeight, 'F');
 
   // Spinel Distribution Logo - Preserving natural aspect ratio without shrinking or distortion
   if (logoInfo && logoInfo.dataUrl) {
     try {
-      const maxLogoW = 60;
-      const maxLogoH = 16;
-      const aspect = logoInfo.aspect && logoInfo.aspect > 0 ? logoInfo.aspect : 4.263;
+      const maxLogoW = 108;
+      const maxLogoH = 34;
+      const aspect = logoInfo.aspect && logoInfo.aspect > 0 ? logoInfo.aspect : 2.71;
       let logoW = maxLogoW;
       let logoH = logoW / aspect;
       if (logoH > maxLogoH) {
@@ -152,35 +153,36 @@ export async function downloadInvoicePDF(order: Order) {
         logoW = logoH * aspect;
       }
 
+      const logoY = Math.max(0.5, (bannerHeight - logoH) / 2 - 1.5);
       const format = logoInfo.dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
-      doc.addImage(logoInfo.dataUrl, format, margin, 7.5, logoW, logoH);
+      doc.addImage(logoInfo.dataUrl, format, margin, logoY, logoW, logoH);
     } catch {
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('SPINEL DISTRIBUTION', margin, 18);
+      doc.text('SPINEL DISTRIBUTION', margin, 21);
     }
   } else {
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('SPINEL DISTRIBUTION', margin, 18);
+    doc.text('SPINEL DISTRIBUTION', margin, 21);
   }
 
   // Right Side: Official Commercial Invoice with order number and date
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  doc.text('Official Commercial Invoice', pageWidth - margin, 12, { align: 'right' });
+  doc.text('Official Commercial Invoice', pageWidth - margin, 14.5, { align: 'right' });
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text(order.orderNumber, pageWidth - margin, 17.5, { align: 'right' });
+  doc.text(order.orderNumber, pageWidth - margin, 20.5, { align: 'right' });
 
   doc.setTextColor(254, 189, 105);
-  doc.text(formatInvoiceDate(order.createdAt), pageWidth - margin, 23, { align: 'right' });
+  doc.text(formatInvoiceDate(order.createdAt), pageWidth - margin, 26.5, { align: 'right' });
 
-  y = 40;
+  y = 46;
 
   // Order & Customer Details Grid
   doc.setTextColor(30, 41, 59);
@@ -411,16 +413,17 @@ export async function downloadQuotationPDF(quote: SubmittedQuote) {
     quote.product?.image ? loadImageData(quote.product.image) : Promise.resolve(null)
   ]);
 
-  // Header Banner - Height 32mm
+  // Header Banner - Height 38mm for prominent logo visibility
+  const bannerHeight = 38;
   doc.setFillColor(19, 25, 33); // Dark navy #131921
-  doc.rect(0, 0, pageWidth, 32, 'F');
+  doc.rect(0, 0, pageWidth, bannerHeight, 'F');
 
   // Replace SPINEL DISTRIBUTION heading with Spinel Logo preserving true proportions
   if (logoInfo && logoInfo.dataUrl) {
     try {
-      const maxLogoW = 60;
-      const maxLogoH = 16;
-      const aspect = logoInfo.aspect && logoInfo.aspect > 0 ? logoInfo.aspect : 4.263;
+      const maxLogoW = 108;
+      const maxLogoH = 34;
+      const aspect = logoInfo.aspect && logoInfo.aspect > 0 ? logoInfo.aspect : 2.71;
       let logoW = maxLogoW;
       let logoH = logoW / aspect;
       if (logoH > maxLogoH) {
@@ -428,33 +431,34 @@ export async function downloadQuotationPDF(quote: SubmittedQuote) {
         logoW = logoH * aspect;
       }
 
+      const logoY = Math.max(0.5, (bannerHeight - logoH) / 2 - 1.5);
       const format = logoInfo.dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
-      doc.addImage(logoInfo.dataUrl, format, margin, 7.5, logoW, logoH);
+      doc.addImage(logoInfo.dataUrl, format, margin, logoY, logoW, logoH);
     } catch {
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('SPINEL DISTRIBUTION', margin, 18);
+      doc.text('SPINEL DISTRIBUTION', margin, 21);
     }
   } else {
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('SPINEL DISTRIBUTION', margin, 18);
+    doc.text('SPINEL DISTRIBUTION', margin, 21);
   }
 
   // Document Title & Reference
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.text('ENTERPRISE RFQ / QUOTATION', pageWidth - margin, 12, { align: 'right' });
+  doc.text('ENTERPRISE RFQ / QUOTATION', pageWidth - margin, 14.5, { align: 'right' });
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Ref: ${quote.quoteId}`, pageWidth - margin, 17.5, { align: 'right' });
+  doc.text(`Ref: ${quote.quoteId}`, pageWidth - margin, 20.5, { align: 'right' });
   doc.setTextColor(254, 189, 105);
-  doc.text(`Date: ${quote.date || formatInvoiceDate(new Date())}`, pageWidth - margin, 23, { align: 'right' });
+  doc.text(`Date: ${quote.date || formatInvoiceDate(new Date())}`, pageWidth - margin, 26.5, { align: 'right' });
 
-  y = 38;
+  y = 44;
 
   // Status Banner
   let statusBg: [number, number, number] = [254, 243, 199]; // amber

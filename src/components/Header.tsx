@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentCategory,
   onNavigate
 }) => {
-  const headerLogoSrc = "https://res.cloudinary.com/bmv4hvtk/image/upload/v1794363298/Spinel_White_Long_Logo_With_Smile.png";
+  const headerLogoSrc = "https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png";
   const { currency, setCurrency } = useCurrency();
   const { totalItemsCount } = useCart();
   const { user, customerLogout } = useAuth();
@@ -473,7 +473,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header ref={headerRef} className="sticky top-0 z-40 w-full max-w-full flex flex-col font-sans select-none shadow-md">
       
       {/* Top Primary Navbar */}
-      <div className="bg-[#131921] text-white w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-3 sm:py-3.5">
+      <div className="bg-[#131921] text-white w-full px-3 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5">
         
         {/* DESKTOP LAYOUT (lg and up) */}
         <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-8 w-full">
@@ -481,18 +481,18 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="flex items-center gap-3.5 p-1 rounded cursor-pointer shrink-0"
+            className="flex items-center gap-3.5 px-1 rounded cursor-pointer shrink-0"
             title="SPINEL DISTRIBUTION - Homepage"
             aria-label="SPINEL DISTRIBUTION - Return to Homepage"
           >
             <img 
               src={headerLogoSrc}
               alt="SPINEL DISTRIBUTION"
-              width={200}
-              height={44}
+              width={260}
+              height={96}
               fetchPriority="high"
               decoding="async"
-              className="h-10 xl:h-11 w-auto object-contain shrink-0"
+              className="h-22 xl:h-24 w-auto object-contain shrink-0 -mt-3.5 -mb-1.5 xl:-mt-4 xl:-mb-2"
               referrerPolicy="no-referrer"
             />
           </button>
@@ -519,11 +519,11 @@ export const Header: React.FC<HeaderProps> = ({
               <img 
                 src={headerLogoSrc}
                 alt="SPINEL DISTRIBUTION"
-                width={170}
-                height={36}
+                width={220}
+                height={81}
                 fetchPriority="high"
                 decoding="async"
-                className="h-6.5 sm:h-8 md:h-9 w-auto max-w-[140px] min-[380px]:max-w-[175px] sm:max-w-[220px] md:max-w-[260px] object-contain shrink-0"
+                className="h-13 min-[380px]:h-15 sm:h-18 md:h-20 w-auto max-w-[160px] min-[380px]:max-w-[205px] sm:max-w-[280px] md:max-w-[330px] object-contain shrink-0 -mt-2.5 -mb-1 sm:-mt-3 sm:-mb-1.5"
                 referrerPolicy="no-referrer"
               />
             </button>

@@ -53,13 +53,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectCategory, no
               aria-label="Spinel Distribution - Return to Homepage"
             >
               <img 
-                src="https://res.cloudinary.com/bmv4hvtk/image/upload/f_auto,q_auto:good,w_360,c_limit/v1794363298/Spinel_White_Long_Logo_With_Smile.png"
+                src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png"
                 alt="Spinel Distribution Logo"
                 loading="lazy"
                 decoding="async"
-                width={180}
-                height={38}
-                className="h-8.5 sm:h-9.5 w-auto object-contain shrink-0"
+                width={260}
+                height={96}
+                className="h-20 sm:h-22 md:h-24 w-auto max-w-full object-contain shrink-0 -mt-3 -mb-1"
                 referrerPolicy="no-referrer"
               />
             </button>
