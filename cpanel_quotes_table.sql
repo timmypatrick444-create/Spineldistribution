@@ -30,8 +30,10 @@ CREATE TABLE IF NOT EXISTS `Request_Quote` (
   `Unit` INT DEFAULT 1 COMMENT 'Estimated Quantity Required',
   `Image` LONGTEXT NULL COMMENT 'Attach Equipment Picture / Diagram / Reference Photo',
   `Description` TEXT NULL COMMENT 'Additional Technical Requirements / Project Scope / BOM Notes',
+  `Status` VARCHAR(64) NOT NULL DEFAULT 'Under Review' COMMENT 'RFQ workflow status (Under Review, Quoted, Approved, Declined)',
   `Created_At` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Submission timestamp',
   INDEX `idx_email` (`Email`),
+  INDEX `idx_status` (`Status`),
   INDEX `idx_created_at` (`Created_At`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Enterprise Request Quote Submissions';
 

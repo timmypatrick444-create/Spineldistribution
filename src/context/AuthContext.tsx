@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { UserProfile } from '../types';
-import { isAdminSubdomainHost, getStorefrontOrigin } from '../utils/portalRouting';
+import { isAdminSubdomainHost, isQuoteSubdomainHost, getStorefrontOrigin } from '../utils/portalRouting';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -9,6 +9,14 @@ interface AuthContextType {
   adminEmail: string | null;
   adminToken: string | null;
   getAdminApiUrl: (endpoint: string) => string;
+  isQuoteManager: boolean;
+  quoteAuthChecked: boolean;
+  quoteEmail: string | null;
+  quoteToken: string | null;
+  getQuoteApiUrl: (endpoint: string) => string;
+  verifyQuoteSession: () => Promise<boolean>;
+  quoteLogin: (technicalEmail: string, accessKey: string) => Promise<{ success: boolean; error?: string }>;
+  quoteLogout: () => Promise<void>;
   customerLogin: (email: string, password: string) => Promise<{ success: boolean; error?: string; pendingVerification?: boolean; email?: string }>;
   customerRegisterInitiate: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string; devOtp?: string; message?: string }>;
   customerVerifyOtp: (email: string, otp: string) => Promise<{ success: boolean; error?: string; message?: string }>;
@@ -46,6 +54,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [adminAuthChecked, setAdminAuthChecked] = useState<boolean>(false);
   const adminApiBaseRef = useRef<string>('');
 
+  // Quote portal session tokens remain strictly in React memory (never persisted in localStorage)
+  // and are backed across reloads by the server's HttpOnly cookie.
+  const [quoteToken, setQuoteToken] = useState<string | null>(null);
+  const [quoteEmail, setQuoteEmail] = useState<string | null>(null);
+  const [isQuoteManager, setIsQuoteManager] = useState<boolean>(false);
+  const [quoteAuthChecked, setQuoteAuthChecked] = useState<boolean>(false);
+  const quoteApiBaseRef = useRef<string>('');
+  const quoteTokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    quoteTokenRef.current = quoteToken;
+  }, [quoteToken]);
+
   const getAdminApiUrl = useCallback((endpoint: string): string => {
     if (!endpoint) return endpoint;
     if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
@@ -54,6 +75,68 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const base = adminApiBaseRef.current;
     return base ? `${base}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}` : endpoint;
   }, []);
+
+  const getQuoteApiUrl = useCallback((endpoint: string): string => {
+    if (!endpoint) return endpoint;
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+      return endpoint;
+    }
+    const base = quoteApiBaseRef.current;
+    return base ? `${base}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}` : endpoint;
+  }, []);
+
+  const verifyQuoteSession = useCallback(async (): Promise<boolean> => {
+    try {
+      const headers: Record<string, string> = { 'X-Requested-With': 'SpinelQuotePortal' };
+      if (quoteTokenRef.current) {
+        headers.Authorization = `Bearer ${quoteTokenRef.current}`;
+      }
+      let res = await fetch(getQuoteApiUrl('/api/quote-portal/verify'), {
+        credentials: 'include',
+        headers
+      });
+
+      if (isNonJsonNotFoundResponse(res) && isQuoteSubdomainHost()) {
+        const fallbackBase = getStorefrontOrigin();
+        if (fallbackBase && fallbackBase !== window.location.origin) {
+          quoteApiBaseRef.current = fallbackBase;
+          res = await fetch(`${fallbackBase}/api/quote-portal/verify`, {
+            credentials: 'include',
+            headers
+          });
+        }
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        setIsQuoteManager(true);
+        setQuoteEmail(data?.email || null);
+        setQuoteToken(data?.token || quoteTokenRef.current || null);
+        return true;
+      }
+
+      setIsQuoteManager(false);
+      setQuoteEmail(null);
+      setQuoteToken(null);
+      return false;
+    } catch {
+      setIsQuoteManager(false);
+      setQuoteToken(null);
+      return false;
+    } finally {
+      setQuoteAuthChecked(true);
+    }
+  }, [getQuoteApiUrl]);
+
+  // Verify existing server-side HttpOnly quote portal cookie when visiting quote subdomain or /quote-portal
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isQuoteSubdomainHost() || window.location.pathname.startsWith('/quote-portal')) {
+      verifyQuoteSession();
+    } else {
+      setQuoteAuthChecked(true);
+    }
+  }, [verifyQuoteSession]);
 
   // Verify existing server-side HttpOnly admin session cookie on mount
   useEffect(() => {
@@ -452,6 +535,79 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {}
   };
 
+  const quoteLogin = async (
+    technicalEmail: string,
+    accessKey: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const sendLoginRequest = (targetBase = quoteApiBaseRef.current) => {
+        const url = targetBase ? `${targetBase}/api/quote-portal/login` : '/api/quote-portal/login';
+        return fetch(url, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'SpinelQuotePortal'
+          },
+          body: JSON.stringify({ technicalEmail, accessKey })
+        });
+      };
+
+      let res = await sendLoginRequest();
+      let contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+      if (isNonJsonNotFoundResponse(res) && isQuoteSubdomainHost() && !quoteApiBaseRef.current) {
+        const fallbackBase = getStorefrontOrigin();
+        if (fallbackBase && fallbackBase !== window.location.origin) {
+          quoteApiBaseRef.current = fallbackBase;
+          res = await sendLoginRequest(fallbackBase);
+          contentType = (res.headers.get('content-type') || '').toLowerCase();
+        }
+      }
+
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (!res.ok || !data.success) {
+        const fallbackError = !contentType.includes('application/json')
+          ? `Server returned unexpected response (HTTP ${res.status}). Please refresh and try again.`
+          : `Authentication failed (HTTP ${res.status})`;
+        return { success: false, error: data.error || fallbackError };
+      }
+
+      setQuoteToken(data.token || null);
+      setQuoteEmail(data.email || technicalEmail.trim().toLowerCase());
+      setIsQuoteManager(true);
+      setQuoteAuthChecked(true);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Server connection error during quote portal verification.' };
+    }
+  };
+
+  const quoteLogout = async () => {
+    const token = quoteToken;
+    setQuoteToken(null);
+    setQuoteEmail(null);
+    setIsQuoteManager(false);
+
+    try {
+      await fetch(getQuoteApiUrl('/api/quote-portal/logout'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-Requested-With': 'SpinelQuotePortal',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+    } catch {}
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -461,6 +617,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         adminEmail,
         adminToken,
         getAdminApiUrl,
+        isQuoteManager,
+        quoteAuthChecked,
+        quoteEmail,
+        quoteToken,
+        getQuoteApiUrl,
+        verifyQuoteSession,
+        quoteLogin,
+        quoteLogout,
         customerLogin,
         customerRegisterInitiate,
         customerVerifyOtp,

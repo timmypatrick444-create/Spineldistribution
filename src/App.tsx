@@ -26,6 +26,8 @@ const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage').th
 const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const AdminLogin = lazy(() => import('./pages/AdminLogin').then(m => ({ default: m.AdminLogin })));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const QuoteLogin = lazy(() => import('./pages/QuoteLogin').then(m => ({ default: m.QuoteLogin })));
+const QuoteDashboard = lazy(() => import('./pages/QuoteDashboard').then(m => ({ default: m.QuoteDashboard })));
 import { CATEGORIES } from './data/categories';
 import { SEED_PRODUCTS } from './data/seedProducts';
 import { UPLOADED_CATALOG_PRODUCTS } from './data/uploadedProducts';
@@ -36,6 +38,7 @@ import { CUSTOM_UPLOADED_PRODUCTS } from './data/customUploadedProducts';
 import { fetchWithRetry } from './utils/apiRetry';
 import {
   isAdminSubdomainHost,
+  isQuoteSubdomainHost,
   isMainProductionStorefrontHost,
   getStorefrontOrigin
 } from './utils/portalRouting';
@@ -50,11 +53,12 @@ const INITIAL_SEEDED_PRODUCTS: Product[] = [
 ];
 
 function MainApp() {
-  const { isAdmin, adminAuthChecked, getAdminApiUrl } = useAuth();
+  const { isAdmin, adminAuthChecked, getAdminApiUrl, isQuoteManager, quoteAuthChecked, verifyQuoteSession } = useAuth();
   const onAdminSubdomain = isAdminSubdomainHost();
+  const onQuoteSubdomain = isQuoteSubdomainHost();
   const onMainStorefront = isMainProductionStorefrontHost();
 
-  // Redirect /admin and /dashboard URLs on the main customer storefront to the storefront home page
+  // Redirect /admin, /dashboard, and /quote-portal URLs on the main customer storefront to the storefront home page
   useEffect(() => {
     if (typeof window === 'undefined' || !onMainStorefront) return;
     const path = window.location.pathname;
@@ -62,7 +66,9 @@ function MainApp() {
       path === '/admin' ||
       path.startsWith('/admin/') ||
       path === '/dashboard' ||
-      path.startsWith('/dashboard/')
+      path.startsWith('/dashboard/') ||
+      path === '/quote-portal' ||
+      path.startsWith('/quote-portal/')
     ) {
       window.location.replace('/');
     }
@@ -78,10 +84,26 @@ function MainApp() {
         }
         return 'admin-login';
       }
-      if (onMainStorefront && (path === '/admin' || path.startsWith('/admin/') || path === '/dashboard' || path.startsWith('/dashboard/'))) {
+      if (onQuoteSubdomain) {
+        if (path === '/dashboard' || path === '/dashboard/' || path === '/quote-portal/dashboard' || path === '/quote-portal/dashboard/') {
+          return 'quote-dashboard';
+        }
+        return 'quote-login';
+      }
+      if (
+        onMainStorefront &&
+        (path === '/admin' ||
+          path.startsWith('/admin/') ||
+          path === '/dashboard' ||
+          path.startsWith('/dashboard/') ||
+          path === '/quote-portal' ||
+          path.startsWith('/quote-portal/'))
+      ) {
         return 'home';
       }
       if (path.startsWith('/product/')) return 'product';
+      if (path === '/quote-portal/dashboard' || path === '/quote-portal/dashboard/') return 'quote-dashboard';
+      if (path === '/quote-portal' || path === '/quote-portal/') return 'quote-login';
       if (path === '/admin/dashboard' || path === '/dashboard') return 'admin-dashboard';
       if (path === '/admin' || path === '/admin/') return 'admin-login';
       if (path === '/orders') return 'orders';
@@ -263,7 +285,15 @@ function MainApp() {
     const handleLocation = () => {
       const path = window.location.pathname;
 
-      if (onMainStorefront && (path === '/admin' || path.startsWith('/admin/') || path === '/dashboard' || path.startsWith('/dashboard/'))) {
+      if (
+        onMainStorefront &&
+        (path === '/admin' ||
+          path.startsWith('/admin/') ||
+          path === '/dashboard' ||
+          path.startsWith('/dashboard/') ||
+          path === '/quote-portal' ||
+          path.startsWith('/quote-portal/'))
+      ) {
         window.history.replaceState({}, '', '/');
         setCurrentView('home');
         return;
@@ -295,6 +325,32 @@ function MainApp() {
         return;
       }
 
+      if (onQuoteSubdomain) {
+        const wantsDashboard =
+          path === '/dashboard' ||
+          path === '/dashboard/' ||
+          path === '/quote-portal/dashboard' ||
+          path === '/quote-portal/dashboard/';
+
+        if (!quoteAuthChecked) {
+          setCurrentView(wantsDashboard ? 'quote-dashboard' : 'quote-login');
+          return;
+        }
+
+        if (isQuoteManager) {
+          setCurrentView('quote-dashboard');
+          if (path !== '/dashboard') {
+            window.history.replaceState({}, '', '/dashboard');
+          }
+        } else {
+          setCurrentView('quote-login');
+          if (path !== '/') {
+            window.history.replaceState({}, '', '/');
+          }
+        }
+        return;
+      }
+
       if (path.startsWith('/product/')) {
         const prodId = decodeURIComponent(path.replace('/product/', '')).trim();
         if (prodId) {
@@ -305,6 +361,22 @@ function MainApp() {
           }
         }
         setCurrentView('product');
+      } else if (path === '/quote-portal/dashboard' || path === '/quote-portal/dashboard/') {
+        if (!quoteAuthChecked) {
+          setCurrentView('quote-dashboard');
+        } else if (isQuoteManager) {
+          setCurrentView('quote-dashboard');
+        } else {
+          setCurrentView('quote-login');
+          window.history.replaceState({}, '', '/quote-portal');
+        }
+      } else if (path === '/quote-portal' || path === '/quote-portal/') {
+        if (quoteAuthChecked && isQuoteManager) {
+          setCurrentView('quote-dashboard');
+          window.history.replaceState({}, '', '/quote-portal/dashboard');
+        } else {
+          setCurrentView('quote-login');
+        }
       } else if (path === '/admin/dashboard' || path === '/dashboard') {
         if (!adminAuthChecked) {
           setCurrentView('admin-dashboard');
@@ -359,7 +431,7 @@ function MainApp() {
     handleLocation();
     window.addEventListener('popstate', handleLocation);
     return () => window.removeEventListener('popstate', handleLocation);
-  }, [products, isAdmin, adminAuthChecked, onAdminSubdomain, onMainStorefront]);
+  }, [products, isAdmin, adminAuthChecked, onAdminSubdomain, isQuoteManager, quoteAuthChecked, onQuoteSubdomain, onMainStorefront]);
 
   // Dynamic SEO document title & meta description per route/category/product
   useEffect(() => {
@@ -388,6 +460,10 @@ function MainApp() {
       pageTitle = 'Admin Portal Sign In | SPINEL DISTRIBUTION';
     } else if (currentView === 'admin-dashboard') {
       pageTitle = 'Admin Control Center | SPINEL DISTRIBUTION';
+    } else if (currentView === 'quote-login') {
+      pageTitle = 'Quote Portal Sign In | SPINEL DISTRIBUTION';
+    } else if (currentView === 'quote-dashboard') {
+      pageTitle = 'RFQ Management Dashboard | SPINEL DISTRIBUTION';
     }
 
     document.title = pageTitle;
@@ -408,16 +484,20 @@ function MainApp() {
       return;
     }
 
-    if (onMainStorefront && (view === 'admin-login' || view === 'admin-dashboard')) {
+    if (onMainStorefront && (view === 'admin-login' || view === 'admin-dashboard' || view === 'quote-login' || view === 'quote-dashboard')) {
       window.history.replaceState({}, '', '/');
       setCurrentView('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    if (onAdminSubdomain && view === 'home') {
+    if ((onAdminSubdomain || onQuoteSubdomain) && view === 'home') {
       window.location.href = getStorefrontOrigin();
       return;
+    }
+
+    if ((view === 'quote-login' || view === 'quote-dashboard') && !isQuoteManager) {
+      verifyQuoteSession();
     }
 
     setCurrentView(view);
@@ -426,6 +506,8 @@ function MainApp() {
     let targetPath = '/';
     if (view === 'admin-login') targetPath = onAdminSubdomain ? '/' : '/admin';
     else if (view === 'admin-dashboard') targetPath = onAdminSubdomain ? '/dashboard' : '/admin/dashboard';
+    else if (view === 'quote-login') targetPath = onQuoteSubdomain ? '/' : '/quote-portal';
+    else if (view === 'quote-dashboard') targetPath = onQuoteSubdomain ? '/dashboard' : '/quote-portal/dashboard';
     else if (view === 'cart') targetPath = '/cart';
     else if (view === 'checkout') targetPath = '/checkout';
     else if (view === 'invoice') targetPath = '/invoice';
@@ -545,9 +627,10 @@ function MainApp() {
     navigateTo('checkout');
   };
 
-  const isAdminView = currentView === 'admin-dashboard';
+  const isAdminView = currentView === 'admin-dashboard' || currentView === 'quote-dashboard';
   const isAdminPortalView = onAdminSubdomain || currentView === 'admin-dashboard' || currentView === 'admin-login';
-  const isAuthView = currentView === 'login' || currentView === 'signup' || currentView === 'otp-verify' || currentView === 'reset-password' || isAdminPortalView;
+  const isQuotePortalView = onQuoteSubdomain || currentView === 'quote-dashboard' || currentView === 'quote-login';
+  const isAuthView = currentView === 'login' || currentView === 'signup' || currentView === 'otp-verify' || currentView === 'reset-password' || isAdminPortalView || isQuotePortalView;
 
   return (
     <div className={`min-h-screen flex flex-col ${isAdminView ? 'bg-[#0f172a]' : isAuthView ? 'bg-[#f3f4f6]' : 'bg-[#eaeded]'} text-[#0F1111] font-sans antialiased w-full max-w-full overflow-x-clip`}>
@@ -792,6 +875,30 @@ function MainApp() {
                 <AdminDashboard
                   onNavigateHome={() => navigateTo('home')}
                   onRefreshCatalog={loadProducts}
+                />
+              )
+            )}
+
+            {currentView === 'quote-login' && (
+              <QuoteLogin
+                onSuccess={() => navigateTo('quote-dashboard')}
+                onNavigateHome={() => navigateTo('home')}
+              />
+            )}
+
+            {currentView === 'quote-dashboard' && (
+              !quoteAuthChecked ? (
+                <div role="status" aria-live="polite" className="min-h-screen bg-[#0f172a] flex items-center justify-center p-8 text-sm font-medium text-slate-300">
+                  <span>Verifying quote portal session…</span>
+                </div>
+              ) : !isQuoteManager ? (
+                <QuoteLogin
+                  onSuccess={() => navigateTo('quote-dashboard')}
+                  onNavigateHome={() => navigateTo('home')}
+                />
+              ) : (
+                <QuoteDashboard
+                  onNavigateHome={() => navigateTo('home')}
                 />
               )
             )}

@@ -39,6 +39,7 @@ function isAllowedAdminPortalOrigin(originHeader: string): boolean {
     const parsed = new URL(originHeader);
     const hostname = parsed.hostname.toLowerCase();
     const configuredAdminHost = stripMatchedQuotes(process.env.ADMIN_SUBDOMAIN_HOST || 'admin.spineldistribution.com').toLowerCase();
+    const configuredQuoteHost = stripMatchedQuotes(process.env.QUOTE_SUBDOMAIN_HOST || 'quote.spineldistribution.com').toLowerCase();
     const configuredStorefrontHost = stripMatchedQuotes(process.env.PRIMARY_STOREFRONT_HOST || 'spineldistribution.com').toLowerCase();
     const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.localhost');
 
@@ -49,18 +50,20 @@ function isAllowedAdminPortalOrigin(originHeader: string): boolean {
     return (
       hostname === configuredAdminHost ||
       hostname === `admin.${configuredStorefrontHost}` ||
+      hostname === configuredQuoteHost ||
+      hostname === `quote.${configuredStorefrontHost}` ||
       hostname === configuredStorefrontHost ||
       hostname === `www.${configuredStorefrontHost}` ||
       hostname.endsWith(`.${configuredStorefrontHost}`) ||
-      (isLocalHost && hostname.startsWith('admin.'))
+      (isLocalHost && (hostname.startsWith('admin.') || hostname.startsWith('quote.')))
     );
   } catch {
     return false;
   }
 }
 
-// Strict allowlisted CORS & preflight handler so admin.spineldistribution.com can communicate
-// securely with the primary API over HTTPS when cPanel Apache serves the subdomain statically.
+// Strict allowlisted CORS & preflight handler so admin.spineldistribution.com and quote.spineldistribution.com
+// can communicate securely with the primary API over HTTPS when cPanel Apache serves the subdomain statically.
 app.use((req, res, next) => {
   const originHeader = String(req.headers.origin || '').trim();
   if (originHeader && isAllowedAdminPortalOrigin(originHeader)) {
@@ -205,6 +208,10 @@ const getConfiguredAdminEmail = () =>
   stripMatchedQuotes(process.env.ADMIN_TECHNICAL_EMAIL || '').toLowerCase();
 const getConfiguredAdminAccessKey = () =>
   stripMatchedQuotes(process.env.ADMIN_ACCESS_KEY || '');
+const getConfiguredQuoteEmail = () =>
+  stripMatchedQuotes(process.env.QUOTE_TECHNICAL_EMAIL || '').toLowerCase();
+const getConfiguredQuoteAccessKey = () =>
+  stripMatchedQuotes(process.env.QUOTE_ACCESS_KEY || '');
 
 const USD_TO_NGN_EXCHANGE_RATE = parseFloat(process.env.USD_TO_NGN_EXCHANGE_RATE || '1580');
 const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_spinel_sample_distribution';
@@ -351,12 +358,18 @@ async function ensureQuoteTableExists(pool: mysql.Pool) {
         \`Unit\` INT DEFAULT 1,
         \`Image\` LONGTEXT NULL,
         \`Description\` TEXT NULL,
+        \`Status\` VARCHAR(64) NOT NULL DEFAULT 'Under Review',
         \`Created_At\` DATETIME DEFAULT CURRENT_TIMESTAMP,
         INDEX \`idx_email\` (\`Email\`),
+        INDEX \`idx_status\` (\`Status\`),
         INDEX \`idx_created_at\` (\`Created_At\`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `;
     await pool.query(tableSql);
+    // Ensure Status column exists on pre-existing Request_Quote tables
+    try {
+      await pool.query("ALTER TABLE `Request_Quote` ADD COLUMN `Status` VARCHAR(64) NOT NULL DEFAULT 'Under Review'");
+    } catch {}
     // Explicitly drop redundant lowercase \`request_quote\` table if it was previously created
     try {
       await pool.query('DROP TABLE IF EXISTS `request_quote`');
@@ -482,28 +495,7 @@ async function getOrInitDbPool(): Promise<mysql.Pool | null> {
     try {
       const [rows]: any = await pool.query('SELECT * FROM `Request_Quote` ORDER BY `ID` DESC LIMIT 500');
       if (Array.isArray(rows) && rows.length > 0) {
-        quotesStore = rows.map((r: any) => ({
-          id: r.ID,
-          quoteId: `RFQ-2026-${r.ID}`,
-          companyName: r.Company_Name,
-          contactName: r.Contact_Person,
-          email: r.Email,
-          phone: r.Phone_Number,
-          location: r.Location,
-          quantity: r.Unit,
-          notes: r.Description || '',
-          status: 'Under Review',
-          date: new Date(r.Created_At).toLocaleString(),
-          createdAt: new Date(r.Created_At).toISOString(),
-          product: {
-            id: `prod-${r.ID}`,
-            sku: r.Product_SKU || 'N/A',
-            name: r.Product_Name || 'Hardware Equipment',
-            brand: 'Enterprise Grade',
-            category: 'Procurement',
-            image: r.Image || 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=400'
-          }
-        }));
+        quotesStore = rows.map(mapQuoteRow);
         console.log(`[MySQL] Loaded ${quotesStore.length} quotes from Request_Quote table into memory.`);
       }
     } catch {}
@@ -1263,11 +1255,22 @@ interface AdminSession {
 }
 const activeAdminSessions = new Map<string, AdminSession>();
 
-// Brute-force protection for /api/admin/login
+interface QuotePortalSession {
+  email: string;
+  role: 'quote_manager';
+  active: boolean;
+  createdAt: number;
+  expiresAt: number;
+}
+const activeQuoteSessions = new Map<string, QuotePortalSession>();
+
+// Brute-force protection for /api/admin/login and /api/quote-portal/login
 const adminLoginAttempts = new Map<string, { count: number; resetAt: number }>();
+const quoteLoginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const ADMIN_COOKIE_NAME = 'spinel_admin_session';
+const QUOTE_COOKIE_NAME = 'spinel_quote_session';
 
 function timingSafeStringMatch(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
@@ -1277,6 +1280,10 @@ function timingSafeStringMatch(a: string, b: string): boolean {
 
 function isEnvAdminConfigured(): boolean {
   return Boolean(getConfiguredAdminEmail() && getConfiguredAdminAccessKey());
+}
+
+function isEnvQuoteConfigured(): boolean {
+  return Boolean(getConfiguredQuoteEmail() && getConfiguredQuoteAccessKey());
 }
 
 function parseCookies(req: express.Request): Record<string, string> {
@@ -1374,6 +1381,67 @@ function getAdminSessionFromRequest(req: express.Request): { token: string; sess
   return null;
 }
 
+function setQuoteSessionCookie(req: express.Request, res: express.Response, token: string) {
+  const secure = isHttpsRequest(req);
+  const parts = [
+    `${QUOTE_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'Path=/',
+    `Max-Age=${Math.floor(ADMIN_SESSION_TTL_MS / 1000)}`
+  ];
+  if (secure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function clearQuoteSessionCookie(req: express.Request, res: express.Response) {
+  const secure = isHttpsRequest(req);
+  const parts = [
+    `${QUOTE_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  ];
+  if (secure) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function getQuoteSessionFromRequest(req: express.Request): { token: string; session: QuotePortalSession; viaCookie: boolean } | null {
+  const authHeader = req.headers.authorization;
+  const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
+  if (bearerToken) {
+    const session = activeQuoteSessions.get(bearerToken);
+    if (session) {
+      if (session.expiresAt > Date.now() && session.active && session.role === 'quote_manager') {
+        return { token: bearerToken, session, viaCookie: false };
+      }
+      activeQuoteSessions.delete(bearerToken);
+    }
+  }
+
+  const cookies = parseCookies(req);
+  const cookieToken = cookies[QUOTE_COOKIE_NAME];
+  if (cookieToken) {
+    const session = activeQuoteSessions.get(cookieToken);
+    if (session) {
+      if (session.expiresAt > Date.now() && session.active && session.role === 'quote_manager') {
+        return { token: cookieToken, session, viaCookie: true };
+      }
+      activeQuoteSessions.delete(cookieToken);
+    }
+  }
+
+  return null;
+}
+
 function isSameOriginOrCustomHeader(req: express.Request): boolean {
   const expectedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
     .split(',')[0]
@@ -1381,6 +1449,7 @@ function isSameOriginOrCustomHeader(req: express.Request): boolean {
     .toLowerCase();
   const origin = String(req.headers.origin || '').trim();
   const customHeader = String(req.headers['x-requested-with'] || '');
+  const isPortalHeader = customHeader === 'SpinelAdminPortal' || customHeader === 'SpinelQuotePortal';
 
   if (origin) {
     try {
@@ -1389,7 +1458,7 @@ function isSameOriginOrCustomHeader(req: express.Request): boolean {
       if (originHost === expectedHost) {
         return true;
       }
-      if (isAllowedAdminPortalOrigin(origin) && customHeader === 'SpinelAdminPortal') {
+      if (isAllowedAdminPortalOrigin(origin) && isPortalHeader) {
         return true;
       }
       return false;
@@ -1398,7 +1467,7 @@ function isSameOriginOrCustomHeader(req: express.Request): boolean {
     }
   }
 
-  if (customHeader === 'SpinelAdminPortal') {
+  if (isPortalHeader) {
     return true;
   }
 
@@ -1424,11 +1493,15 @@ function getHostContext(req: express.Request) {
   const configuredAdminHost = (process.env.ADMIN_SUBDOMAIN_HOST || 'admin.spineldistribution.com')
     .toLowerCase()
     .trim();
+  const configuredQuoteHost = (process.env.QUOTE_SUBDOMAIN_HOST || 'quote.spineldistribution.com')
+    .toLowerCase()
+    .trim();
   const configuredStorefrontHost = (process.env.PRIMARY_STOREFRONT_HOST || 'spineldistribution.com')
     .toLowerCase()
     .trim();
 
   const isAdminSubdomain = hostname === configuredAdminHost || hostname.startsWith('admin.');
+  const isQuoteSubdomain = hostname === configuredQuoteHost || hostname.startsWith('quote.');
   const isProductionStorefront =
     hostname === configuredStorefrontHost || hostname === `www.${configuredStorefrontHost}`;
   const isPreviewOrLocal =
@@ -1438,8 +1511,10 @@ function getHostContext(req: express.Request) {
     rawHost,
     hostname,
     configuredAdminHost,
+    configuredQuoteHost,
     configuredStorefrontHost,
     isAdminSubdomain,
+    isQuoteSubdomain,
     isProductionStorefront,
     isPreviewOrLocal
   };
@@ -1486,6 +1561,56 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
   }
 
   (req as any).adminSession = adminAuth.session;
+  next();
+}
+
+const ALLOWED_QUOTE_STATUSES = new Set(['Under Review', 'Pending', 'Quoted', 'Approved', 'Declined']);
+
+function mapQuoteRow(r: any) {
+  const createdRaw = r.Created_At || r.created_at;
+  const createdDate = createdRaw ? new Date(createdRaw) : new Date();
+  const statusVal = String(r.Status || r.status || 'Under Review').trim();
+  return {
+    id: r.ID,
+    quoteId: `RFQ-2026-${r.ID}`,
+    companyName: r.Company_Name || r.company_name,
+    contactName: r.Contact_Person || r.contact_person,
+    email: r.Email || r.email,
+    phone: r.Phone_Number || r.phone_number,
+    location: r.Location || r.location,
+    quantity: r.Unit || r.unit || 1,
+    notes: r.Description || r.description || '',
+    status: ALLOWED_QUOTE_STATUSES.has(statusVal) ? statusVal : 'Under Review',
+    date: createdDate.toLocaleString(),
+    createdAt: createdDate.toISOString(),
+    product: {
+      id: `prod-${r.ID}`,
+      sku: r.Product_SKU || r.product_sku || 'N/A',
+      name: r.Product_Name || r.product_name || 'Hardware Equipment',
+      brand: 'Enterprise Grade',
+      category: 'Procurement',
+      image: r.Image || r.image || ''
+    }
+  };
+}
+
+// Middleware to verify active quote portal manager OR administrator (strictly scoped to RFQ routes)
+function requireQuoteManagerOrAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const quoteAuth = getQuoteSessionFromRequest(req);
+  const adminAuth = getAdminSessionFromRequest(req);
+  const activeAuth = quoteAuth || adminAuth;
+  if (!activeAuth) {
+    return res.status(401).json({ error: 'Unauthorized: Quote portal authentication required.' });
+  }
+
+  const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+  if (activeAuth.viaCookie && mutatingMethods.has(req.method.toUpperCase())) {
+    if (!isSameOriginOrCustomHeader(req)) {
+      return res.status(403).json({ error: 'Forbidden: Cross-origin request blocked.' });
+    }
+  }
+
+  (req as any).quotePortalSession = activeAuth.session;
   next();
 }
 
@@ -2492,6 +2617,174 @@ app.get('/api/admin/verify', (req, res) => {
   });
 });
 
+// -------------------------------------------------------------
+// QUOTE PORTAL AUTHENTICATION & RFQ MANAGEMENT (quote.spineldistribution.com)
+// -------------------------------------------------------------
+
+app.post('/api/quote-portal/login', (req, res) => {
+  const clientIp = String(req.ip || req.socket.remoteAddress || 'unknown');
+  const now = Date.now();
+  const attemptRecord = quoteLoginAttempts.get(clientIp);
+  if (attemptRecord && attemptRecord.resetAt > now && attemptRecord.count >= 10) {
+    return res.status(429).json({
+      error: 'Too many failed authentication attempts. Please wait 15 minutes before trying again.'
+    });
+  }
+
+  const { technicalEmail, accessKey } = req.body || {};
+  if (!technicalEmail || !accessKey || typeof technicalEmail !== 'string' || typeof accessKey !== 'string') {
+    return res.status(400).json({ error: 'Both Technical Email and Access Key are required.' });
+  }
+
+  if (!isEnvQuoteConfigured()) {
+    loadAllPossibleEnvFiles();
+  }
+
+  if (!isEnvQuoteConfigured()) {
+    return res.status(503).json({
+      error: 'Quote portal authentication environment variables (QUOTE_TECHNICAL_EMAIL and QUOTE_ACCESS_KEY) are not configured on the server.'
+    });
+  }
+
+  const inputEmail = technicalEmail.trim().toLowerCase();
+  const rawInputKey = accessKey;
+  const trimmedInputKey = accessKey.trim();
+
+  const expectedEmail = getConfiguredQuoteEmail();
+  const expectedKey = getConfiguredQuoteAccessKey();
+
+  const emailMatches = timingSafeStringMatch(inputEmail, expectedEmail);
+  const keyMatches =
+    timingSafeStringMatch(trimmedInputKey, expectedKey) ||
+    timingSafeStringMatch(rawInputKey, expectedKey);
+
+  if (emailMatches && keyMatches) {
+    quoteLoginAttempts.delete(clientIp);
+    const token = crypto.randomBytes(32).toString('hex');
+    activeQuoteSessions.set(token, {
+      email: inputEmail,
+      role: 'quote_manager',
+      active: true,
+      createdAt: now,
+      expiresAt: now + ADMIN_SESSION_TTL_MS
+    });
+
+    setQuoteSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({
+      success: true,
+      token,
+      email: inputEmail,
+      role: 'quote_manager'
+    });
+  }
+
+  const currentCount = (attemptRecord && attemptRecord.resetAt > now) ? attemptRecord.count : 0;
+  quoteLoginAttempts.set(clientIp, {
+    count: currentCount + 1,
+    resetAt: (attemptRecord && attemptRecord.resetAt > now) ? attemptRecord.resetAt : now + 15 * 60 * 1000
+  });
+
+  return res.status(401).json({ error: 'Invalid Technical Email or Access Key. Access denied.' });
+});
+
+app.post('/api/quote-portal/logout', (req, res) => {
+  const quoteAuth = getQuoteSessionFromRequest(req);
+  if (quoteAuth) {
+    activeQuoteSessions.delete(quoteAuth.token);
+  }
+  clearQuoteSessionCookie(req, res);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, message: 'Signed out of Quote Portal successfully.' });
+});
+
+app.get('/api/quote-portal/verify', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const quoteAuth = getQuoteSessionFromRequest(req);
+  if (!quoteAuth) {
+    return res.status(401).json({ valid: false, error: 'Unauthorized: Quote portal access required.' });
+  }
+  return res.json({
+    valid: true,
+    role: quoteAuth.session.role,
+    email: quoteAuth.session.email,
+    token: quoteAuth.token
+  });
+});
+
+app.get('/api/quote-portal/quotes', requireQuoteManagerOrAdmin, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const pool = await getOrInitDbPool();
+  if (pool) {
+    try {
+      const [rows]: any = await pool.query('SELECT * FROM `Request_Quote` ORDER BY `ID` DESC LIMIT 500');
+      if (Array.isArray(rows)) {
+        const dbQuotes = rows.map(mapQuoteRow);
+        quotesStore = dbQuotes;
+        return res.json({ quotes: dbQuotes });
+      }
+    } catch (err: any) {
+      console.warn('[MySQL] Quote portal query error:', err.message);
+    }
+  }
+  return res.json({ quotes: quotesStore });
+});
+
+app.patch('/api/quote-portal/quotes/:id/status', requireQuoteManagerOrAdmin, async (req, res) => {
+  const status = String(req.body?.status || '').trim();
+  if (!ALLOWED_QUOTE_STATUSES.has(status)) {
+    return res.status(400).json({ error: 'Invalid RFQ status value.' });
+  }
+
+  const targetId = req.params.id;
+  const quote = quotesStore.find(q => q.quoteId === targetId || q.id === targetId || String(q.id) === String(targetId));
+  if (quote) {
+    quote.status = status;
+  }
+
+  let dbUpdated = false;
+  const pool = await getOrInitDbPool();
+  if (pool) {
+    try {
+      const numericId = parseInt(targetId.replace(/\D/g, ''), 10);
+      if (numericId) {
+        const [result]: any = await (pool as any).execute(
+          'UPDATE `Request_Quote` SET `Status` = ? WHERE `ID` = ?',
+          [status, numericId]
+        );
+        dbUpdated = Boolean(result?.affectedRows);
+      }
+    } catch (err: any) {
+      console.warn('[MySQL] Update quote status notice:', err.message);
+    }
+  }
+
+  if (!quote && !dbUpdated) {
+    return res.status(404).json({ error: 'Quote request not found.' });
+  }
+
+  return res.json({ success: true, quote: quote || { quoteId: targetId, status }, dbUpdated });
+});
+
+app.delete('/api/quote-portal/quotes/:id', requireQuoteManagerOrAdmin, async (req, res) => {
+  const targetId = req.params.id;
+  quotesStore = quotesStore.filter(q => q.quoteId !== targetId && q.id !== targetId && String(q.id) !== String(targetId));
+
+  const pool = await getOrInitDbPool();
+  if (pool) {
+    try {
+      const numericId = parseInt(targetId.replace(/\D/g, ''), 10);
+      if (numericId) {
+        await (pool as any).execute('DELETE FROM `Request_Quote` WHERE `ID` = ?', [numericId]);
+      }
+    } catch (err: any) {
+      console.warn('[MySQL] Quote portal delete error:', err.message);
+    }
+  }
+
+  return res.json({ success: true, remaining: quotesStore.length });
+});
+
 // Admin Dashboard stats - explicitly displays total master product count!
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
   const totalProducts = productCatalog.length;
@@ -2964,28 +3257,7 @@ app.get('/api/quotes', async (req, res) => {
       const [rows]: any = await pool.query(query, params);
 
       if (Array.isArray(rows)) {
-        const dbQuotes = rows.map((r: any) => ({
-          id: r.ID,
-          quoteId: `RFQ-2026-${r.ID}`,
-          companyName: r.Company_Name || r.company_name,
-          contactName: r.Contact_Person || r.contact_person,
-          email: r.Email || r.email,
-          phone: r.Phone_Number || r.phone_number,
-          location: r.Location || r.location,
-          quantity: r.Unit || r.unit || 1,
-          notes: r.Description || r.description || '',
-          status: 'Under Review',
-          date: new Date(r.Created_At || r.created_at).toLocaleString(),
-          createdAt: new Date(r.Created_At || r.created_at).toISOString(),
-          product: {
-            id: `prod-${r.ID}`,
-            sku: r.Product_SKU || r.product_sku || 'N/A',
-            name: r.Product_Name || r.product_name || 'Hardware Equipment',
-            brand: 'Enterprise Grade',
-            category: 'Procurement',
-            image: r.Image || r.image || ''
-          }
-        }));
+        const dbQuotes = rows.map(mapQuoteRow);
 
         if (auth.isAdmin) {
           quotesStore = dbQuotes;
@@ -3224,16 +3496,40 @@ app.post('/api/quotes', async (req, res) => {
   });
 });
 
-// Update RFQ status (Admin only)
+// Update RFQ status (Admin only; also persists Status to MySQL Request_Quote table)
 app.patch('/api/quotes/:id/status', requireAdmin, async (req, res) => {
-  const { status } = req.body;
-  const quote = quotesStore.find(q => q.quoteId === req.params.id || q.id === req.params.id || String(q.id) === String(req.params.id));
-  if (!quote) {
+  const status = String(req.body?.status || '').trim();
+  if (!ALLOWED_QUOTE_STATUSES.has(status)) {
+    return res.status(400).json({ error: 'Invalid RFQ status value.' });
+  }
+  const targetId = req.params.id;
+  const quote = quotesStore.find(q => q.quoteId === targetId || q.id === targetId || String(q.id) === String(targetId));
+  if (quote) {
+    quote.status = status;
+  }
+
+  let dbUpdated = false;
+  const pool = await getOrInitDbPool();
+  if (pool) {
+    try {
+      const numericId = parseInt(targetId.replace(/\D/g, ''), 10);
+      if (numericId) {
+        const [result]: any = await (pool as any).execute(
+          'UPDATE `Request_Quote` SET `Status` = ? WHERE `ID` = ?',
+          [status, numericId]
+        );
+        dbUpdated = Boolean(result?.affectedRows);
+      }
+    } catch (err: any) {
+      console.warn('[MySQL] Update quote status notice:', err.message);
+    }
+  }
+
+  if (!quote && !dbUpdated) {
     return res.status(404).json({ error: 'Quote request not found' });
   }
-  quote.status = status;
 
-  res.json({ success: true, quote });
+  res.json({ success: true, quote: quote || { quoteId: targetId, status } });
 });
 
 // Delete RFQ (Admin can delete any; customer can delete only their own quotes)
@@ -3742,20 +4038,22 @@ async function startServer() {
     // Force HTTPS on live custom domains when edge proxy confirms an explicit HTTP request on GET/HEAD
     if (
       (req.method === 'GET' || req.method === 'HEAD') &&
-      (hostCtx.isAdminSubdomain || hostCtx.isProductionStorefront) &&
+      (hostCtx.isAdminSubdomain || hostCtx.isQuoteSubdomain || hostCtx.isProductionStorefront) &&
       !hostCtx.isPreviewOrLocal &&
       forwardedProto === 'http'
     ) {
       return res.redirect(301, `https://${hostCtx.rawHost}${req.originalUrl}`);
     }
 
-    // 1. Main customer storefront domain: redirect /admin and /dashboard URLs back to storefront root (never redirect to admin subdomain)
-    if (hostCtx.isProductionStorefront && !hostCtx.isAdminSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
+    // 1. Main customer storefront domain: redirect /admin, /dashboard, and /quote-portal URLs back to storefront root
+    if (hostCtx.isProductionStorefront && !hostCtx.isAdminSubdomain && !hostCtx.isQuoteSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
       if (
         req.path === '/admin' ||
         req.path.startsWith('/admin/') ||
         req.path === '/dashboard' ||
-        req.path.startsWith('/dashboard/')
+        req.path.startsWith('/dashboard/') ||
+        req.path === '/quote-portal' ||
+        req.path.startsWith('/quote-portal/')
       ) {
         return res.redirect(301, '/');
       }
@@ -3789,12 +4087,47 @@ async function startServer() {
       }
     }
 
-    // 3. Preview/Local dev fallback route protection for /admin/dashboard and /dashboard
-    if (!hostCtx.isAdminSubdomain && !hostCtx.isProductionStorefront && (req.method === 'GET' || req.method === 'HEAD')) {
+    // 2.5 Dedicated Quote Portal Subdomain (quote.spineldistribution.com / quote.*): enforce server-side session gate
+    if (hostCtx.isQuoteSubdomain && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (req.path === '/quote-portal' || req.path === '/quote-portal/' || req.path === '/login') {
+        return res.redirect(301, '/');
+      }
+
+      if (req.path === '/quote-portal/dashboard' || req.path === '/quote-portal/dashboard/') {
+        const quoteAuth = getQuoteSessionFromRequest(req);
+        if (!quoteAuth) {
+          return res.redirect(302, '/');
+        }
+        return res.redirect(301, '/dashboard');
+      }
+
+      if (req.path === '/dashboard' || req.path.startsWith('/dashboard/')) {
+        const quoteAuth = getQuoteSessionFromRequest(req);
+        if (!quoteAuth) {
+          return res.redirect(302, '/');
+        }
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      } else if (req.path === '/') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      } else if (!/\.[a-z0-9]+$/i.test(req.path) && req.path !== '/health') {
+        const quoteAuth = getQuoteSessionFromRequest(req);
+        return res.redirect(302, quoteAuth ? '/dashboard' : '/');
+      }
+    }
+
+    // 3. Preview/Local dev fallback route protection for /admin/dashboard, /dashboard, and /quote-portal/dashboard
+    if (!hostCtx.isAdminSubdomain && !hostCtx.isQuoteSubdomain && !hostCtx.isProductionStorefront && (req.method === 'GET' || req.method === 'HEAD')) {
       if (req.path === '/admin/dashboard' || req.path === '/dashboard') {
         const adminAuth = getAdminSessionFromRequest(req);
         if (!adminAuth) {
           return res.redirect(302, '/admin');
+        }
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      }
+      if (req.path === '/quote-portal/dashboard') {
+        const quoteAuth = getQuoteSessionFromRequest(req);
+        if (!quoteAuth) {
+          return res.redirect(302, '/quote-portal');
         }
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
       }
@@ -3896,6 +4229,7 @@ async function startServer() {
     app.listen(portNumber, () => {
       console.log(`[SPINEL DISTRIBUTION] Server running on port ${portNumber}`);
       console.log(`[Admin Portal] Configured for subdomain admin.spineldistribution.com`);
+      console.log(`[Quote Portal] Configured for subdomain quote.spineldistribution.com`);
       console.log(`[Exchange Rate] 1 USD = ₦${USD_TO_NGN_EXCHANGE_RATE}`);
     });
   }

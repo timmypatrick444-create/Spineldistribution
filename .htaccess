@@ -43,6 +43,17 @@ FileETag None
 
   RewriteCond %{HTTP_HOST} ^admin\.spineldistribution\.com$ [NC]
   RewriteRule ^admin/dashboard/?$ /dashboard [L,R=301]
+
+  # 1.6 Redirect /quote-portal paths on main domain to storefront root (customers still use /quote)
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?spineldistribution\.com$ [NC]
+  RewriteRule ^quote-portal(?:/.*)?$ / [L,R=301]
+
+  # Canonicalize legacy paths when already on quote subdomain
+  RewriteCond %{HTTP_HOST} ^quote\.spineldistribution\.com$ [NC]
+  RewriteRule ^quote-portal/?$ / [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^quote\.spineldistribution\.com$ [NC]
+  RewriteRule ^quote-portal/dashboard/?$ /dashboard [L,R=301]
 </IfModule>
 
 # 2. Fast Image/Asset Caching + Fresh HTML Delivery
