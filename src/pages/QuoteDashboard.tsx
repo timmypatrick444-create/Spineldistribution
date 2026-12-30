@@ -283,24 +283,22 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#0f172a] text-slate-100 font-sans flex flex-col">
       {/* Top Portal Bar */}
-      <header className="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/80 px-3 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5">
+      <header className="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/80 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
         <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-          {/* Desktop / Tablet / Mobile Primary Row */}
+          {/* Primary Row: Logo + Title (sm+) + Mobile/Tablet Actions (< lg) */}
           <div className="flex items-center justify-between gap-2 sm:gap-4 w-full lg:w-auto min-w-0">
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <img
                 src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png"
                 alt="SPINEL DISTRIBUTION"
-                width={260}
-                height={96}
-                fetchPriority="high"
-                decoding="async"
-                className="h-13 min-[380px]:h-15 sm:h-18 md:h-20 lg:h-22 xl:h-24 w-auto max-w-[160px] min-[380px]:max-w-[205px] sm:max-w-[280px] md:max-w-[330px] lg:max-w-none object-contain shrink-0 -mt-2.5 -mb-1 sm:-mt-3 sm:-mb-1.5 lg:-mt-3.5 lg:-mb-1.5 xl:-mt-4 xl:-mb-2"
+                width={146}
+                height={54}
+                className="h-[50px] sm:h-[54px] w-auto max-w-[165px] sm:max-w-none object-contain shrink-0 -my-1.5"
                 referrerPolicy="no-referrer"
               />
-              <div className="hidden sm:block h-8 w-px bg-slate-700 shrink-0" />
+              <div className="hidden sm:block h-7 w-px bg-slate-700 shrink-0" />
               <div className="hidden sm:flex items-center gap-2 min-w-0">
-                <h1 className="text-sm sm:text-base lg:text-lg font-bold text-white truncate">
+                <h1 className="text-sm sm:text-base font-bold text-white truncate">
                   Quote Management
                 </h1>
                 <span className="hidden xl:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
@@ -309,7 +307,7 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               </div>
             </div>
 
-            {/* Action buttons inline on mobile & tablet */}
+            {/* Action buttons on mobile & tablet (< lg) */}
             <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
