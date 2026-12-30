@@ -76,7 +76,7 @@ function getStatusBadgeClasses(status: string): string {
 }
 
 export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
-  const { quoteEmail, quoteToken, getQuoteApiUrl, quoteLogout } = useAuth();
+  const { quoteToken, getQuoteApiUrl, quoteLogout } = useAuth();
   const [quotes, setQuotes] = useState<SubmittedQuote[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -281,36 +281,95 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-slate-100 font-sans flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#0f172a] text-slate-100 font-sans flex flex-col">
       {/* Top Portal Bar */}
-      <header className="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/80 px-3 sm:px-6 py-3">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <img
-              src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png"
-              alt="SPINEL DISTRIBUTION"
-              className="h-10 sm:h-11 w-auto object-contain shrink-0 -my-1"
-              referrerPolicy="no-referrer"
-            />
-            <div className="hidden sm:block h-7 w-px bg-slate-700 shrink-0" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-bold text-white truncate">
-                  Quote Management Portal
+      <header className="sticky top-0 z-30 bg-[#1e293b]/95 backdrop-blur border-b border-slate-700/80 px-3 sm:px-6 lg:px-8 xl:px-12 py-2 sm:py-2.5">
+        <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          {/* Desktop / Tablet / Mobile Primary Row */}
+          <div className="flex items-center justify-between gap-2 sm:gap-4 w-full lg:w-auto min-w-0">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <img
+                src="https://res.cloudinary.com/bmv4hvtk/image/upload/v1798470219/Spinel_Season_Logo.png"
+                alt="SPINEL DISTRIBUTION"
+                width={260}
+                height={96}
+                fetchPriority="high"
+                decoding="async"
+                className="h-13 min-[380px]:h-15 sm:h-18 md:h-20 lg:h-22 xl:h-24 w-auto max-w-[160px] min-[380px]:max-w-[205px] sm:max-w-[280px] md:max-w-[330px] lg:max-w-none object-contain shrink-0 -mt-2.5 -mb-1 sm:-mt-3 sm:-mb-1.5 lg:-mt-3.5 lg:-mb-1.5 xl:-mt-4 xl:-mb-2"
+                referrerPolicy="no-referrer"
+              />
+              <div className="hidden sm:block h-8 w-px bg-slate-700 shrink-0" />
+              <div className="hidden sm:flex items-center gap-2 min-w-0">
+                <h1 className="text-sm sm:text-base lg:text-lg font-bold text-white truncate">
+                  Quote Management
                 </h1>
-                <span className="hidden md:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="hidden xl:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
                   RFQ Desk
                 </span>
               </div>
-              {quoteEmail && (
-                <p className="text-[11px] text-slate-400 truncate">
-                  Signed in as <span className="text-slate-200 font-medium">{quoteEmail}</span>
-                </p>
-              )}
+            </div>
+
+            {/* Action buttons inline on mobile & tablet */}
+            <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => loadQuotes(true)}
+                disabled={refreshing}
+                aria-label="Refresh RFQs"
+                title="Refresh RFQs"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw size={15} className={refreshing ? 'animate-spin text-amber-400' : ''} />
+                <span className="hidden md:inline">Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredQuotes.length === 0}
+                aria-label="Export CSV"
+                title="Export CSV"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Download size={15} />
+                <span className="hidden md:inline">Export CSV</span>
+              </button>
+
+              <a
+                href={onQuoteSubdomain ? getStorefrontOrigin() : '/'}
+                aria-label="Return to Storefront"
+                title="Return to Storefront"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
+              >
+                <ExternalLink size={15} />
+                <span className="hidden md:inline">Storefront</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={quoteLogout}
+                aria-label="Sign Out"
+                title="Sign Out"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <LogOut size={15} />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Mobile Title Row (< sm) */}
+          <div className="flex sm:hidden items-center justify-between pt-1.5 border-t border-slate-700/60">
+            <h1 className="text-sm font-bold text-white truncate">
+              Quote Management
+            </h1>
+            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+              RFQ Desk
+            </span>
+          </div>
+
+          {/* Desktop Action Buttons (lg+) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => loadQuotes(true)}
@@ -318,7 +377,7 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={refreshing ? 'animate-spin text-amber-400' : ''} />
-              <span className="hidden sm:inline">Refresh</span>
+              <span>Refresh</span>
             </button>
 
             <button
@@ -328,7 +387,7 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Download size={14} />
-              <span className="hidden sm:inline">Export CSV</span>
+              <span>Export CSV</span>
             </button>
 
             <a
@@ -336,7 +395,7 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
             >
               <ExternalLink size={14} />
-              <span className="hidden md:inline">Storefront</span>
+              <span>Storefront</span>
             </a>
 
             <button
@@ -352,28 +411,28 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {toast && (
           <div
             role="status"
-            className={`px-4 py-3 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+            className={`px-3.5 sm:px-4 py-3 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
               toast.type === 'success'
                 ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
                 : 'bg-red-950/60 border-red-500/40 text-red-200'
             }`}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               {toast.type === 'success' ? (
                 <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
               ) : (
                 <AlertCircle size={16} className="text-red-400 shrink-0" />
               )}
-              <span>{toast.message}</span>
+              <span className="break-words">{toast.message}</span>
             </div>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="text-slate-400 hover:text-white cursor-pointer"
+              className="text-slate-400 hover:text-white cursor-pointer shrink-0"
               aria-label="Dismiss notification"
             >
               <X size={15} />
@@ -382,47 +441,47 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
         )}
 
         {/* KPI Summary Cards */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Total RFQs</span>
-              <FileText size={16} className="text-amber-400" />
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="truncate">Total RFQs</span>
+              <FileText size={16} className="text-amber-400 shrink-0" />
             </div>
-            <div className="text-2xl font-extrabold text-white mt-1.5">{counts.total}</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-white mt-1.5">{counts.total}</div>
           </div>
 
-          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Under Review</span>
-              <Clock size={16} className="text-amber-400" />
+          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="truncate">Under Review</span>
+              <Clock size={16} className="text-amber-400 shrink-0" />
             </div>
-            <div className="text-2xl font-extrabold text-amber-300 mt-1.5">{counts.underReview}</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1.5">{counts.underReview}</div>
           </div>
 
-          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Quoted</span>
-              <Mail size={16} className="text-sky-400" />
+          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="truncate">Quoted</span>
+              <Mail size={16} className="text-sky-400 shrink-0" />
             </div>
-            <div className="text-2xl font-extrabold text-sky-300 mt-1.5">{counts.quoted}</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-sky-300 mt-1.5">{counts.quoted}</div>
           </div>
 
-          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Approved</span>
-              <CheckCircle2 size={16} className="text-emerald-400" />
+          <div className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="truncate">Approved</span>
+              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
             </div>
-            <div className="text-2xl font-extrabold text-emerald-300 mt-1.5">{counts.approved}</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1.5">{counts.approved}</div>
           </div>
         </section>
 
         {/* Search, Status Filter, Sort */}
-        <section className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+        <section className="bg-[#1e293b] border border-slate-700/80 rounded-xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
             <div className="relative flex-1 min-w-0">
               <input
                 type="search"
-                placeholder="Search RFQ ID, company, contact, email, location, SKU, product..."
+                placeholder="Search RFQ ID, company, contact, email, SKU..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-[#0f172a] border border-slate-700 rounded-lg py-2 pl-9 pr-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
@@ -430,40 +489,42 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               <Search size={15} className="absolute left-3 top-2.5 text-slate-500" />
             </div>
 
-            <select
-              aria-label="Filter RFQs by status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
-            >
-              <option value="All">All Statuses ({counts.total})</option>
-              <option value="Under Review">Under Review ({counts.underReview})</option>
-              <option value="Quoted">Quoted ({counts.quoted})</option>
-              <option value="Approved">Approved ({counts.approved})</option>
-              <option value="Declined">Declined ({counts.declined})</option>
-            </select>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
+              <select
+                aria-label="Filter RFQs by status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full sm:w-auto bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
+              >
+                <option value="All">All Statuses ({counts.total})</option>
+                <option value="Under Review">Under Review ({counts.underReview})</option>
+                <option value="Quoted">Quoted ({counts.quoted})</option>
+                <option value="Approved">Approved ({counts.approved})</option>
+                <option value="Declined">Declined ({counts.declined})</option>
+              </select>
 
-            <select
-              aria-label="Sort RFQs"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'qty')}
-              className="bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="qty">Highest Quantity</option>
-            </select>
+              <select
+                aria-label="Sort RFQs"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'qty')}
+                className="w-full sm:w-auto bg-[#0f172a] border border-slate-700 rounded-lg py-2 px-3 text-slate-200 outline-none focus:border-amber-500 cursor-pointer"
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="qty">Highest Quantity</option>
+              </select>
+            </div>
           </div>
 
-          <div className="text-slate-400 shrink-0">
+          <div className="text-slate-400 shrink-0 text-right sm:text-left">
             Showing <strong className="text-white">{filteredQuotes.length}</strong> of{' '}
             <strong className="text-white">{quotes.length}</strong> RFQs
           </div>
         </section>
 
-        {/* RFQs Table */}
+        {/* RFQs List (Card view on Mobile/Tablet, Full Table on Desktop) */}
         <section className="bg-[#1e293b] border border-slate-700/80 rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="p-3.5 sm:p-4 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
             <h2 className="font-bold text-white text-sm">Submitted Request for Quotations (RFQs)</h2>
             <span className="text-slate-400">Synced live with Request_Quote database &amp; Admin Dashboard</span>
           </div>
@@ -484,35 +545,40 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[920px] text-left text-xs text-slate-300">
-                <thead className="bg-[#0f172a] text-slate-400 font-semibold border-b border-slate-700">
-                  <tr>
-                    <th className="py-3 px-4">RFQ Ref #</th>
-                    <th className="py-3 px-4">Client / Organization</th>
-                    <th className="py-3 px-4">Requested Hardware</th>
-                    <th className="py-3 px-4">Destination</th>
-                    <th className="py-3 px-4">Quantity</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800">
-                  {filteredQuotes.map((quote, idx) => {
-                    const safeThumb = getSafeImageUrl(quote.product?.image);
-                    const safeMail = getSafeEmailHref(quote.email);
-                    const safeTel = getSafePhoneHref(quote.phone);
-                    return (
-                      <tr key={quote.quoteId || `rfq-${idx}`} className="hover:bg-slate-800/50 transition-colors align-top">
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="font-mono font-bold text-amber-400">{quote.quoteId}</div>
+            <>
+              {/* Mobile & Tablet Card Layout (< lg) */}
+              <div className="lg:hidden divide-y divide-slate-800">
+                {filteredQuotes.map((quote, idx) => {
+                  const safeThumb = getSafeImageUrl(quote.product?.image);
+                  const safeMail = getSafeEmailHref(quote.email);
+                  const safeTel = getSafePhoneHref(quote.phone);
+                  return (
+                    <article key={quote.quoteId || `rfq-card-${idx}`} className="p-3.5 sm:p-4 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-amber-400 text-sm break-all">{quote.quoteId}</div>
                           <div className="text-[11px] text-slate-400 mt-0.5">{quote.date}</div>
-                        </td>
+                        </div>
+                        <select
+                          aria-label={`Status for ${quote.quoteId}`}
+                          value={quote.status}
+                          disabled={updatingId === quote.quoteId}
+                          onChange={(e) => handleUpdateStatus(quote.quoteId, e.target.value)}
+                          className={`rounded-md px-2.5 py-1 text-xs font-bold outline-none border cursor-pointer disabled:opacity-60 shrink-0 ${getStatusBadgeClasses(quote.status)}`}
+                        >
+                          {STATUS_OPTIONS.map(opt => (
+                            <option key={opt} value={opt} className="bg-[#0f172a] text-slate-200">
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                        <td className="py-3 px-4 min-w-[200px]">
-                          <div className="font-bold text-white">{quote.companyName || 'Private Enterprise'}</div>
-                          <div className="text-slate-300">{quote.contactName}</div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0f172a]/70 border border-slate-800 rounded-lg p-3">
+                        <div className="space-y-1 min-w-0">
+                          <div className="font-bold text-white break-words">{quote.companyName || 'Private Enterprise'}</div>
+                          <div className="text-slate-300 break-words">{quote.contactName}</div>
+                          <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
                             <Mail size={12} className="shrink-0" />
                             {safeMail ? (
                               <a href={safeMail} className="hover:text-amber-300 break-all">{quote.email}</a>
@@ -520,103 +586,219 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
                               <span className="break-all">{quote.email}</span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                          <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
                             <Phone size={12} className="shrink-0" />
                             {safeTel ? (
-                              <a href={safeTel} className="hover:text-amber-300">{quote.phone}</a>
+                              <a href={safeTel} className="hover:text-amber-300 break-all">{quote.phone}</a>
                             ) : (
-                              <span>{quote.phone}</span>
+                              <span className="break-all">{quote.phone}</span>
                             )}
                           </div>
-                        </td>
+                        </div>
 
-                        <td className="py-3 px-4 max-w-xs">
-                          <div className="flex items-start gap-2.5">
+                        <div className="flex flex-col justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800 min-w-0">
+                          <div className="flex items-start gap-2.5 min-w-0">
                             {safeThumb ? (
                               <img
                                 src={safeThumb}
                                 alt=""
-                                className="w-10 h-10 object-contain rounded bg-slate-900 border border-slate-700 p-0.5 shrink-0"
+                                className="w-11 h-11 object-contain rounded bg-slate-900 border border-slate-700 p-0.5 shrink-0"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+                              <div className="w-11 h-11 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
                                 <Package size={16} />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <div className="font-semibold text-slate-200 line-clamp-2">
+                              <div className="font-semibold text-slate-200 line-clamp-2 break-words">
                                 {quote.product?.name || 'General Hardware Request'}
                               </div>
-                              <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                              <div className="text-[10px] text-slate-400 font-mono mt-0.5 break-all">
                                 SKU: {quote.product?.sku || 'N/A'}
                               </div>
                             </div>
                           </div>
-                        </td>
 
-                        <td className="py-3 px-4 text-slate-300 max-w-[160px]">
-                          <div className="flex items-start gap-1">
-                            <MapPin size={13} className="text-slate-500 shrink-0 mt-0.5" />
-                            <span className="break-words">{quote.location || 'Not specified'}</span>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                            <span className="inline-flex items-center gap-1 min-w-0">
+                              <MapPin size={12} className="text-slate-500 shrink-0" />
+                              <span className="truncate">{quote.location || 'Not specified'}</span>
+                            </span>
+                            <span className="font-bold text-white shrink-0">
+                              {quote.quantity} unit{Number(quote.quantity) === 1 ? '' : 's'}
+                            </span>
                           </div>
-                        </td>
+                        </div>
+                      </div>
 
-                        <td className="py-3 px-4 font-bold text-white whitespace-nowrap">
-                          {quote.quantity} unit{Number(quote.quantity) === 1 ? '' : 's'}
-                        </td>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedQuote(quote)}
+                          className="flex-1 min-w-[110px] justify-center bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer font-semibold"
+                        >
+                          <Eye size={14} /> View Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => downloadQuotationPDF(quote)}
+                          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer font-semibold"
+                          title="Download Quotation PDF"
+                          aria-label={`Download PDF for ${quote.quoteId}`}
+                        >
+                          <Download size={14} />
+                          <span>PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteId(quote.quoteId)}
+                          className="bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 px-3 py-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+                          title="Delete RFQ"
+                          aria-label={`Delete ${quote.quoteId}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <select
-                            aria-label={`Status for ${quote.quoteId}`}
-                            value={quote.status}
-                            disabled={updatingId === quote.quoteId}
-                            onChange={(e) => handleUpdateStatus(quote.quoteId, e.target.value)}
-                            className={`rounded-md px-2.5 py-1 text-xs font-bold outline-none border cursor-pointer disabled:opacity-60 ${getStatusBadgeClasses(quote.status)}`}
-                          >
-                            {STATUS_OPTIONS.map(opt => (
-                              <option key={opt} value={opt} className="bg-[#0f172a] text-slate-200">
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
+              {/* Desktop Full Table Layout (lg+) */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full min-w-[920px] text-left text-xs text-slate-300">
+                  <thead className="bg-[#0f172a] text-slate-400 font-semibold border-b border-slate-700">
+                    <tr>
+                      <th className="py-3 px-4">RFQ Ref #</th>
+                      <th className="py-3 px-4">Client / Organization</th>
+                      <th className="py-3 px-4">Requested Hardware</th>
+                      <th className="py-3 px-4">Destination</th>
+                      <th className="py-3 px-4">Quantity</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {filteredQuotes.map((quote, idx) => {
+                      const safeThumb = getSafeImageUrl(quote.product?.image);
+                      const safeMail = getSafeEmailHref(quote.email);
+                      const safeTel = getSafePhoneHref(quote.phone);
+                      return (
+                        <tr key={quote.quoteId || `rfq-${idx}`} className="hover:bg-slate-800/50 transition-colors align-top">
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <div className="font-mono font-bold text-amber-400">{quote.quoteId}</div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">{quote.date}</div>
+                          </td>
 
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedQuote(quote)}
-                              className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors cursor-pointer font-semibold"
-                              title="View full quote details"
+                          <td className="py-3 px-4 min-w-[200px]">
+                            <div className="font-bold text-white">{quote.companyName || 'Private Enterprise'}</div>
+                            <div className="text-slate-300">{quote.contactName}</div>
+                            <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                              <Mail size={12} className="shrink-0" />
+                              {safeMail ? (
+                                <a href={safeMail} className="hover:text-amber-300 break-all">{quote.email}</a>
+                              ) : (
+                                <span className="break-all">{quote.email}</span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                              <Phone size={12} className="shrink-0" />
+                              {safeTel ? (
+                                <a href={safeTel} className="hover:text-amber-300">{quote.phone}</a>
+                              ) : (
+                                <span>{quote.phone}</span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="py-3 px-4 max-w-xs">
+                            <div className="flex items-start gap-2.5">
+                              {safeThumb ? (
+                                <img
+                                  src={safeThumb}
+                                  alt=""
+                                  className="w-10 h-10 object-contain rounded bg-slate-900 border border-slate-700 p-0.5 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-10 h-10 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 shrink-0">
+                                  <Package size={16} />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="font-semibold text-slate-200 line-clamp-2">
+                                  {quote.product?.name || 'General Hardware Request'}
+                                </div>
+                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                  SKU: {quote.product?.sku || 'N/A'}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="py-3 px-4 text-slate-300 max-w-[160px]">
+                            <div className="flex items-start gap-1">
+                              <MapPin size={13} className="text-slate-500 shrink-0 mt-0.5" />
+                              <span className="break-words">{quote.location || 'Not specified'}</span>
+                            </div>
+                          </td>
+
+                          <td className="py-3 px-4 font-bold text-white whitespace-nowrap">
+                            {quote.quantity} unit{Number(quote.quantity) === 1 ? '' : 's'}
+                          </td>
+
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <select
+                              aria-label={`Status for ${quote.quoteId}`}
+                              value={quote.status}
+                              disabled={updatingId === quote.quoteId}
+                              onChange={(e) => handleUpdateStatus(quote.quoteId, e.target.value)}
+                              className={`rounded-md px-2.5 py-1 text-xs font-bold outline-none border cursor-pointer disabled:opacity-60 ${getStatusBadgeClasses(quote.status)}`}
                             >
-                              <Eye size={13} /> Details
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => downloadQuotationPDF(quote)}
-                              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 p-1.5 rounded-lg flex items-center transition-colors cursor-pointer"
-                              title="Download Quotation PDF"
-                              aria-label={`Download PDF for ${quote.quoteId}`}
-                            >
-                              <Download size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPendingDeleteId(quote.quoteId)}
-                              className="bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 p-1.5 rounded-lg flex items-center transition-colors cursor-pointer"
-                              title="Delete RFQ"
-                              aria-label={`Delete ${quote.quoteId}`}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                              {STATUS_OPTIONS.map(opt => (
+                                <option key={opt} value={opt} className="bg-[#0f172a] text-slate-200">
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedQuote(quote)}
+                                className="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors cursor-pointer font-semibold"
+                                title="View full quote details"
+                              >
+                                <Eye size={13} /> Details
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => downloadQuotationPDF(quote)}
+                                className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 p-1.5 rounded-lg flex items-center transition-colors cursor-pointer"
+                                title="Download Quotation PDF"
+                                aria-label={`Download PDF for ${quote.quoteId}`}
+                              >
+                                <Download size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPendingDeleteId(quote.quoteId)}
+                                className="bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 p-1.5 rounded-lg flex items-center transition-colors cursor-pointer"
+                                title="Delete RFQ"
+                                aria-label={`Delete ${quote.quoteId}`}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       </main>
@@ -730,9 +912,9 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-slate-800/80 px-3 py-2 rounded-lg text-right shrink-0 border border-slate-700/60">
+                  <div className="w-full sm:w-auto bg-slate-800/80 px-3 py-2 rounded-lg flex sm:flex-col justify-between sm:items-end items-center shrink-0 border border-slate-700/60">
                     <span className="text-[11px] text-slate-400 block">Requested Quantity</span>
-                    <span className="text-lg font-extrabold text-white">
+                    <span className="text-base sm:text-lg font-extrabold text-white">
                       {selectedQuote.quantity} unit{Number(selectedQuote.quantity) === 1 ? '' : 's'}
                     </span>
                   </div>
@@ -740,7 +922,7 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
               </div>
 
               {selectedQuote.notes && (
-                <div className="bg-[#0f172a] p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="bg-[#0f172a] p-3.5 sm:p-4 rounded-xl border border-slate-800 space-y-1">
                   <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                     Client Technical Notes &amp; Scope
                   </span>
@@ -752,13 +934,13 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-700 shrink-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between sm:justify-start gap-2">
                 <span className="text-slate-400 text-xs shrink-0">Status:</span>
                 <select
                   value={selectedQuote.status}
                   disabled={updatingId === selectedQuote.quoteId}
                   onChange={(e) => handleUpdateStatus(selectedQuote.quoteId, e.target.value)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none border cursor-pointer ${getStatusBadgeClasses(selectedQuote.status)}`}
+                  className={`flex-1 sm:flex-initial rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none border cursor-pointer ${getStatusBadgeClasses(selectedQuote.status)}`}
                 >
                   {STATUS_OPTIONS.map(opt => (
                     <option key={opt} value={opt} className="bg-[#0f172a] text-slate-200">
@@ -772,14 +954,14 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
                 <button
                   type="button"
                   onClick={() => setPendingDeleteId(selectedQuote.quoteId)}
-                  className="bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer text-xs"
+                  className="bg-red-500/10 hover:bg-red-500/25 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer text-xs"
                 >
                   <Trash2 size={14} /> Delete
                 </button>
                 <button
                   type="button"
                   onClick={() => downloadQuotationPDF(selectedQuote)}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 cursor-pointer text-xs font-semibold"
+                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-semibold"
                 >
                   <Download size={14} /> Download PDF
                 </button>
@@ -799,19 +981,19 @@ export const QuoteDashboard: React.FC<QuoteDashboardProps> = () => {
       {/* In-App Delete Confirmation Modal */}
       {pendingDeleteId && (
         <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#1e293b] border border-slate-700 rounded-xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-xs">
+          <div className="bg-[#1e293b] border border-slate-700 rounded-xl max-w-sm w-full p-4 sm:p-5 space-y-4 shadow-2xl text-xs">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
                 <XCircle size={20} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-white">Delete RFQ Request?</h3>
-                <p className="text-slate-400 mt-1 leading-relaxed">
+                <p className="text-slate-400 mt-1 leading-relaxed break-words">
                   Are you sure you want to permanently remove <strong className="text-amber-400 font-mono">{pendingDeleteId}</strong> from the database, Admin Dashboard, and Quote Portal?
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setPendingDeleteId(null)}
